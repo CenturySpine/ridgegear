@@ -7,6 +7,10 @@ import { listGearItems } from "@/lib/gear/repository";
 import { createProject, deleteProject, updateProject } from "@/lib/projects/repository";
 import type { GearItem } from "@/types/gear";
 import type { Project } from "@/types/project";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export function ProjectForm({ existingProject }: { existingProject?: Project }) {
   const { user } = useAuth();
@@ -19,6 +23,7 @@ export function ProjectForm({ existingProject }: { existingProject?: Project }) 
   const [backpacks, setBackpacks] = useState<GearItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -61,7 +66,6 @@ export function ProjectForm({ existingProject }: { existingProject?: Project }) 
 
   async function handleDelete() {
     if (!existingProject || !user) return;
-    if (!confirm(`Supprimer le projet "${existingProject.name}" ?`)) return;
     await deleteProject(user.uid, existingProject.id);
     router.replace("/projects");
     router.refresh();
@@ -69,83 +73,50 @@ export function ProjectForm({ existingProject }: { existingProject?: Project }) 
 
   return (
     <form onSubmit={handleSubmit} className="max-w-lg space-y-4">
-      <div className="space-y-1">
-        <label className="text-sm font-medium" htmlFor="name">Nom du projet</label>
-        <input
-          id="name"
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"
-        />
-      </div>
+      <Input id="name" label="Nom du projet" required value={name} onChange={(e) => setName(e.target.value)} />
 
       <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-1">
-          <label className="text-sm font-medium" htmlFor="date">Date</label>
-          <input
-            id="date"
-            type="date"
-            required
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"
-          />
-        </div>
-        <div className="space-y-1">
-          <label className="text-sm font-medium" htmlFor="location">Lieu</label>
-          <input
-            id="location"
-            required
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"
-          />
-        </div>
+        <Input id="date" label="Date" type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
+        <Input id="location" label="Lieu" required value={location} onChange={(e) => setLocation(e.target.value)} />
       </div>
 
       <div className="space-y-1">
-        <label className="text-sm font-medium" htmlFor="backpack">Sac à dos</label>
-        <select
+        <Select
           id="backpack"
+          label="Sac à dos"
           value={backpackItemId}
           onChange={(e) => setBackpackItemId(e.target.value)}
-          className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"
-        >
-          <option value="">Aucun</option>
-          {backpacks.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name} ({b.weightGrams} g)
-            </option>
-          ))}
-        </select>
+          placeholder="Aucun"
+          options={backpacks.map((b) => ({ value: b.id, label: `${b.name} (${b.weightGrams} g)` }))}
+        />
         {backpacks.length === 0 && (
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-[var(--text-tertiary)]">
             Aucun objet de catégorie &quot;Sac&quot; dans ton inventaire pour l&apos;instant.
           </p>
         )}
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-[var(--color-danger)]">{error}</p>}
 
       <div className="flex gap-3">
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded-md bg-zinc-900 dark:bg-zinc-100 px-4 py-2 text-sm font-medium text-white dark:text-zinc-900 disabled:opacity-50"
-        >
+        <Button type="submit" disabled={submitting}>
           {existingProject ? "Enregistrer" : "Créer le projet"}
-        </button>
+        </Button>
         {existingProject && (
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-600"
-          >
+          <Button type="button" variant="danger" onClick={() => setConfirmDeleteOpen(true)}>
             Supprimer le projet
-          </button>
+          </Button>
         )}
       </div>
+
+      {existingProject && (
+        <ConfirmDialog
+          open={confirmDeleteOpen}
+          title={`Supprimer le projet "${existingProject.name}" ?`}
+          onConfirm={handleDelete}
+          onCancel={() => setConfirmDeleteOpen(false)}
+        />
+      )}
     </form>
   );
 }

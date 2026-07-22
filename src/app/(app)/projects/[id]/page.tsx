@@ -7,6 +7,7 @@ import { getProject } from "@/lib/projects/repository";
 import { ProjectForm } from "@/components/projects/project-form";
 import { ProjectChecklist } from "@/components/projects/project-checklist";
 import type { Project } from "@/types/project";
+import { Button } from "@/components/ui/Button";
 
 export default function ProjectDetailPage() {
   const { user } = useAuth();
@@ -22,13 +23,13 @@ export default function ProjectDetailPage() {
       .finally(() => setLoading(false));
   }, [user, params.id]);
 
-  if (loading) return <p className="text-sm text-zinc-500">Chargement...</p>;
-  if (!project) return <p className="text-sm text-zinc-500">Projet introuvable.</p>;
+  if (loading) return <p className="text-sm text-[var(--text-tertiary)]">Chargement...</p>;
+  if (!project) return <p className="text-sm text-[var(--text-tertiary)]">Projet introuvable.</p>;
 
   if (editing) {
     return (
       <div>
-        <h1 className="text-lg font-semibold mb-6">Modifier {project.name}</h1>
+        <h1 className="mb-6 text-lg font-semibold text-[var(--text-primary)]">Modifier {project.name}</h1>
         <ProjectForm existingProject={project} />
       </div>
     );
@@ -38,19 +39,15 @@ export default function ProjectDetailPage() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-semibold">{project.name}</h1>
-          <p className="text-sm text-zinc-500">
+          <h1 className="text-lg font-semibold text-[var(--text-primary)]">{project.name}</h1>
+          <p className="text-sm text-[var(--text-tertiary)]">
             {project.date} — {project.location}
             {project.backpackNameSnapshot && ` — ${project.backpackNameSnapshot}`}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setEditing(true)}
-          className="rounded-md border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium"
-        >
+        <Button variant="secondary" onClick={() => setEditing(true)}>
           Modifier
-        </button>
+        </Button>
       </div>
 
       <ProjectChecklist projectId={project.id} />

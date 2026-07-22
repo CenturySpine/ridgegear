@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
+import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 
 export default function LoginPage() {
   const { user, loading, signIn, signUp, signInWithGoogle } = useAuth();
@@ -47,72 +50,58 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center bg-zinc-50 dark:bg-black px-4">
-      <div className="w-full max-w-sm space-y-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-8 shadow-sm">
+    <div className="flex flex-1 items-center justify-center bg-[var(--bg-page)] px-4">
+      <div className="w-full max-w-sm space-y-6 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-8 shadow-[var(--shadow-sm)]">
         <div className="space-y-1 text-center">
-          <h1 className="text-xl font-semibold">Ridgegear</h1>
-          <p className="text-sm text-zinc-500">
+          <h1 className="flex items-center justify-center gap-2 text-xl font-extrabold text-[var(--forest-800)]">
+            <Icon name="mountains" weight="fill" color="var(--clay-600)" size={24} />
+            Ridgegear
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)]">
             {mode === "signin" ? "Connecte-toi à ton compte" : "Crée ton compte"}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1">
-            <label htmlFor="email" className="text-sm font-medium">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-zinc-400"
-            />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="password" className="text-sm font-medium">
-              Mot de passe
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-zinc-400"
-            />
-          </div>
+          <Input
+            id="email"
+            label="Email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <Input
+            id="password"
+            label="Mot de passe"
+            type="password"
+            required
+            minLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-[var(--color-danger)]">{error}</p>}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-md bg-zinc-900 dark:bg-zinc-100 py-2 text-sm font-medium text-white dark:text-zinc-900 disabled:opacity-50"
-          >
+          <Button type="submit" disabled={submitting} className="w-full">
             {mode === "signin" ? "Se connecter" : "Créer le compte"}
-          </button>
+          </Button>
         </form>
 
-        <div className="flex items-center gap-2 text-xs text-zinc-400">
-          <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+        <div className="flex items-center gap-2 text-xs text-[var(--text-tertiary)]">
+          <div className="h-px flex-1 bg-[var(--border-default)]" />
           ou
-          <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+          <div className="h-px flex-1 bg-[var(--border-default)]" />
         </div>
 
-        <button
-          onClick={handleGoogle}
-          className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 py-2 text-sm font-medium"
-        >
+        <Button variant="secondary" onClick={handleGoogle} className="w-full">
           Continuer avec Google
-        </button>
+        </Button>
 
         <button
           type="button"
           onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-          className="w-full text-center text-sm text-zinc-500 underline"
+          className="w-full text-center text-sm text-[var(--text-secondary)] underline"
         >
           {mode === "signin"
             ? "Pas de compte ? Inscris-toi"

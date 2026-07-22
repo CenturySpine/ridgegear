@@ -12,11 +12,12 @@ import {
 } from "@/lib/projects/repository";
 import type { GearItem } from "@/types/gear";
 import type { ProjectItem } from "@/types/project";
-
-function formatWeight(grams: number): string {
-  if (grams >= 1000) return `${(grams / 1000).toFixed(2)} kg`;
-  return `${grams} g`;
-}
+import { WeightStat } from "@/components/ui/WeightStat";
+import { ChecklistRow } from "@/components/ui/ChecklistRow";
+import { Select } from "@/components/ui/Select";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Icon } from "@/components/ui/Icon";
 
 export function ProjectChecklist({ projectId }: { projectId: string }) {
   const { user } = useAuth();
@@ -87,92 +88,45 @@ export function ProjectChecklist({ projectId }: { projectId: string }) {
     await reload();
   }
 
-  if (loading) return <p className="text-sm text-zinc-500">Chargement...</p>;
+  if (loading) return <p className="text-sm text-[var(--text-tertiary)]">Chargement...</p>;
 
   return (
     <div>
-      <div className="sticky top-0 z-10 -mx-6 mb-4 border-b border-zinc-200 bg-white/90 px-6 py-3 backdrop-blur dark:border-zinc-800 dark:bg-black/90">
-        <div className="flex items-baseline gap-6">
-          <div>
-            <span className="text-xs uppercase text-zinc-500">Poids du sac (coché)</span>
-            <p className="text-2xl font-semibold">{formatWeight(packedWeight)}</p>
-          </div>
-          <div>
-            <span className="text-xs uppercase text-zinc-500">Poids total prévu</span>
-            <p className="text-lg text-zinc-600 dark:text-zinc-400">{formatWeight(totalWeight)}</p>
-          </div>
+      <div className="sticky top-0 z-10 -mx-6 mb-4 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-6 py-3">
+        <div className="flex items-baseline gap-8">
+          <WeightStat label="Poids du sac (coché)" grams={packedWeight} size="lg" />
+          <WeightStat label="Poids total prévu" grams={totalWeight} size="md" />
         </div>
       </div>
 
       <div className="mb-6 flex gap-2">
-        <select
-          value={selectedGearId}
-          onChange={(e) => setSelectedGearId(e.target.value)}
-          className="flex-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"
-        >
-          <option value="">Choisir un objet à ajouter...</option>
-          {availableGearItems.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name} ({g.weightGrams} g)
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={!selectedGearId}
-          className="rounded-md bg-zinc-900 dark:bg-zinc-100 px-4 py-2 text-sm font-medium text-white dark:text-zinc-900 disabled:opacity-50"
-        >
+        <div className="flex-1">
+          <Select
+            value={selectedGearId}
+            onChange={(e) => setSelectedGearId(e.target.value)}
+            placeholder="Choisir un objet à ajouter..."
+            options={availableGearItems.map((g) => ({ value: g.id, label: `${g.name} (${g.weightGrams} g)` }))}
+          />
+        </div>
+        <Button type="button" onClick={handleAdd} disabled={!selectedGearId}>
           Ajouter
-        </button>
+        </Button>
       </div>
 
       {items.length === 0 ? (
-        <p className="text-sm text-zinc-500">Aucun objet dans ce sac pour l&apos;instant.</p>
+        <EmptyState icon={<Icon name="backpack" size={36} />} title="Aucun objet dans ce sac pour l'instant" />
       ) : (
-        <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+        <div>
           {items.map((item) => (
-            <li key={item.id} className="flex items-center gap-3 py-3">
-              <input
-                type="checkbox"
-                checked={item.checked}
-                onChange={() => handleToggle(item)}
-                className="h-5 w-5"
-              />
-              {item.coverPhotoUrlSnapshot && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={item.coverPhotoUrlSnapshot}
-                  alt=""
-                  className="h-10 w-10 rounded-md object-cover"
-                />
-              )}
-              <div className="flex-1">
-                <p className={`text-sm font-medium ${item.checked ? "line-through text-zinc-400" : ""}`}>
-                  {item.nameSnapshot}
-                </p>
-                <p className="text-xs text-zinc-500">{formatWeight(item.weightGramsSnapshot)} / unité</p>
-              </div>
-              <input
-                type="number"
-                min={1}
-                value={item.quantity}
-                onChange={(e) => handleQuantityChange(item, Number(e.target.value))}
-                className="w-16 rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-2 py-1 text-sm"
-              />
-              <span className="w-20 text-right text-sm text-zinc-500">
-                {formatWeight(item.weightGramsSnapshot * item.quantity)}
-              </span>
-              <button
-                type="button"
-                onClick={() => handleRemove(item)}
-                className="text-xs text-red-600 underline"
-              >
-                Retirer
-              </button>
-            </li>
+            <ChecklistRow
+              key={item.id}
+              item={item}
+              onToggle={() => handleToggle(item)}
+              onQuantityChange={(quantity) => handleQuantityChange(item, quantity)}
+              onRemove={() => handleRemove(item)}
+            />
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );

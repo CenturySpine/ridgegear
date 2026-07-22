@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Gestion de matériel, projets et checklists de sac à dos",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#111827",
+    background_color: "#fdfbf7",
+    theme_color: "#2e4020",
     icons: [
       {
         src: "/icon-192.png",

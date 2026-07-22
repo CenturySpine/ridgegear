@@ -20,12 +20,12 @@ export default function EditGearPage() {
       .finally(() => setLoading(false));
   }, [user, params.id]);
 
-  if (loading) return <p className="text-sm text-zinc-500">Chargement...</p>;
-  if (!item) return <p className="text-sm text-zinc-500">Objet introuvable.</p>;
+  if (loading) return <p className="text-sm text-[var(--text-tertiary)]">Chargement...</p>;
+  if (!item) return <p className="text-sm text-[var(--text-tertiary)]">Objet introuvable.</p>;
 
   return (
     <div>
-      <h1 className="text-lg font-semibold mb-6">Modifier {item.name}</h1>
+      <h1 className="mb-6 text-lg font-semibold text-[var(--text-primary)]">Modifier {item.name}</h1>
       <GearForm existingItem={item} />
     </div>
   );

@@ -14,7 +14,7 @@ export default function Home() {
   }, [loading, user, router]);
 
   return (
-    <div className="flex flex-1 items-center justify-center text-sm text-zinc-500">
+    <div className="flex flex-1 items-center justify-center text-sm text-[var(--text-tertiary)]">
       Chargement...
     </div>
   );

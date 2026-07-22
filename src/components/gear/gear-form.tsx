@@ -11,6 +11,11 @@ import {
 } from "@/lib/gear/repository";
 import { deleteGearPhoto, uploadGearPhoto } from "@/lib/gear/storage";
 import { GEAR_CATEGORIES, type GearCategory, type GearItem } from "@/types/gear";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { Textarea } from "@/components/ui/Textarea";
+import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export function GearForm({ existingItem }: { existingItem?: GearItem }) {
   const { user } = useAuth();
@@ -28,6 +33,7 @@ export function GearForm({ existingItem }: { existingItem?: GearItem }) {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   if (!user) return null;
 
@@ -81,7 +87,6 @@ export function GearForm({ existingItem }: { existingItem?: GearItem }) {
 
   async function handleDelete() {
     if (!existingItem || !user) return;
-    if (!confirm(`Supprimer "${existingItem.name}" ?`)) return;
     await Promise.all(existingItem.photos.map((p) => deleteGearPhoto(p.storagePath)));
     await deleteGearItem(user.uid, existingItem.id);
     router.replace("/gear");
@@ -90,69 +95,35 @@ export function GearForm({ existingItem }: { existingItem?: GearItem }) {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-lg space-y-4">
-      <div className="space-y-1">
-        <label className="text-sm font-medium" htmlFor="name">Nom</label>
-        <input
-          id="name"
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"
-        />
-      </div>
+      <Input id="name" label="Nom" required value={name} onChange={(e) => setName(e.target.value)} />
 
       <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-1">
-          <label className="text-sm font-medium" htmlFor="category">Catégorie</label>
-          <select
-            id="category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value as GearCategory)}
-            className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"
-          >
-            {GEAR_CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>{c.label}</option>
-            ))}
-          </select>
-        </div>
-        <div className="space-y-1">
-          <label className="text-sm font-medium" htmlFor="weight">Poids (g)</label>
-          <input
-            id="weight"
-            type="number"
-            min={0}
-            required
-            value={weightGrams}
-            onChange={(e) => setWeightGrams(e.target.value)}
-            className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"
-          />
-        </div>
-      </div>
-
-      <div className="space-y-1">
-        <label className="text-sm font-medium" htmlFor="brand">Marque</label>
-        <input
-          id="brand"
-          value={brand}
-          onChange={(e) => setBrand(e.target.value)}
-          className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"
+        <Select
+          id="category"
+          label="Catégorie"
+          value={category}
+          onChange={(e) => setCategory(e.target.value as GearCategory)}
+          options={GEAR_CATEGORIES}
+        />
+        <Input
+          id="weight"
+          label="Poids"
+          type="number"
+          min={0}
+          required
+          suffix="g"
+          value={weightGrams}
+          onChange={(e) => setWeightGrams(e.target.value)}
         />
       </div>
 
-      <div className="space-y-1">
-        <label className="text-sm font-medium" htmlFor="notes">Notes</label>
-        <textarea
-          id="notes"
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          rows={3}
-          className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"
-        />
-      </div>
+      <Input id="brand" label="Marque" value={brand} onChange={(e) => setBrand(e.target.value)} />
+
+      <Textarea id="notes" label="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
 
       {existingPhotos.length > 0 && (
         <div className="space-y-1">
-          <span className="text-sm font-medium">Photos existantes</span>
+          <span className="text-sm font-medium text-[var(--text-primary)]">Photos existantes</span>
           <div className="flex flex-wrap gap-3">
             {existingPhotos.map((photo) => (
               // eslint-disable-next-line @next/next/no-img-element
@@ -160,22 +131,18 @@ export function GearForm({ existingItem }: { existingItem?: GearItem }) {
                 <img
                   src={photo.url}
                   alt=""
-                  className={`h-20 w-20 rounded-md object-cover border-2 ${
-                    photo.url === coverPhotoUrl ? "border-zinc-900 dark:border-zinc-100" : "border-transparent"
+                  className={`h-20 w-20 rounded-md border-2 object-cover ${
+                    photo.url === coverPhotoUrl ? "border-[var(--accent-primary)]" : "border-transparent"
                   }`}
                 />
                 <div className="mt-1 flex gap-2 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setCoverPhotoUrl(photo.url)}
-                    className="underline"
-                  >
+                  <button type="button" onClick={() => setCoverPhotoUrl(photo.url)} className="text-[var(--text-secondary)] underline">
                     Couverture
                   </button>
                   <button
                     type="button"
                     onClick={() => handleRemoveExistingPhoto(photo.storagePath)}
-                    className="text-red-600 underline"
+                    className="text-[var(--color-danger)] underline"
                   >
                     Suppr.
                   </button>
@@ -187,37 +154,40 @@ export function GearForm({ existingItem }: { existingItem?: GearItem }) {
       )}
 
       <div className="space-y-1">
-        <label className="text-sm font-medium" htmlFor="photos">Ajouter des photos</label>
+        <label className="text-sm font-medium text-[var(--text-primary)]" htmlFor="photos">
+          Ajouter des photos
+        </label>
         <input
           id="photos"
           type="file"
           accept="image/*"
           multiple
           onChange={(e) => setNewFiles(Array.from(e.target.files ?? []))}
-          className="w-full text-sm"
+          className="w-full text-sm text-[var(--text-secondary)]"
         />
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-[var(--color-danger)]">{error}</p>}
 
       <div className="flex gap-3">
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded-md bg-zinc-900 dark:bg-zinc-100 px-4 py-2 text-sm font-medium text-white dark:text-zinc-900 disabled:opacity-50"
-        >
+        <Button type="submit" disabled={submitting}>
           {existingItem ? "Enregistrer" : "Ajouter à l'inventaire"}
-        </button>
+        </Button>
         {existingItem && (
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-600"
-          >
+          <Button type="button" variant="danger" onClick={() => setConfirmDeleteOpen(true)}>
             Supprimer
-          </button>
+          </Button>
         )}
       </div>
+
+      {existingItem && (
+        <ConfirmDialog
+          open={confirmDeleteOpen}
+          title={`Supprimer "${existingItem.name}" ?`}
+          onConfirm={handleDelete}
+          onCancel={() => setConfirmDeleteOpen(false)}
+        />
+      )}
     </form>
   );
 }
