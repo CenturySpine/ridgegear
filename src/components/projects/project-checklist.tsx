@@ -135,7 +135,13 @@ export function ProjectChecklist({ projectId }: { projectId: string }) {
             value={selectedGearId}
             onChange={(e) => setSelectedGearId(e.target.value)}
             placeholder="Choisir un objet à ajouter..."
-            options={availableGearItems.map((g) => ({ value: g.id, label: `${g.name} (${g.weightGrams} g)` }))}
+            options={availableGearItems.map((g) => ({
+              value: g.id,
+              label:
+                g.category === "alimentation" && g.kcal
+                  ? `${g.name} (${g.weightGrams} g · ${(g.weightGrams / g.kcal).toFixed(2)} g/kcal)`
+                  : `${g.name} (${g.weightGrams} g)`,
+            }))}
           />
         </div>
         <Button type="button" onClick={handleAdd} disabled={!selectedGearId}>
@@ -169,6 +175,7 @@ export function ProjectChecklist({ projectId }: { projectId: string }) {
                         key={item.id}
                         item={item}
                         coverPhotoUrl={gearItemsById.get(item.gearItemId)?.coverPhotoUrl ?? item.coverPhotoUrlSnapshot}
+                        kcal={gearItemsById.get(item.gearItemId)?.kcal}
                         onToggle={() => handleToggle(item)}
                         onQuantityChange={(quantity) => handleQuantityChange(item, quantity)}
                         onRemove={() => handleRemove(item)}

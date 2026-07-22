@@ -6,15 +6,17 @@ import { formatWeight } from "@/lib/format";
 export interface ChecklistRowProps {
   item: ProjectItem;
   coverPhotoUrl?: string | null;
+  kcal?: number;
   onToggle: () => void;
   onQuantityChange: (quantity: number) => void;
   onRemove: () => void;
 }
 
-export function ChecklistRow({ item, coverPhotoUrl, onToggle, onQuantityChange, onRemove }: ChecklistRowProps) {
+export function ChecklistRow({ item, coverPhotoUrl, kcal, onToggle, onQuantityChange, onRemove }: ChecklistRowProps) {
   const weight = item.weightGramsSnapshot * item.quantity;
   const [quantityInput, setQuantityInput] = useState(String(item.quantity));
   const photoUrl = coverPhotoUrl !== undefined ? coverPhotoUrl : item.coverPhotoUrlSnapshot;
+  const weightPerKcal = kcal && kcal > 0 ? item.weightGramsSnapshot / kcal : null;
 
   useEffect(() => {
     setQuantityInput(String(item.quantity));
@@ -30,7 +32,10 @@ export function ChecklistRow({ item, coverPhotoUrl, onToggle, onQuantityChange, 
         >
           {item.nameSnapshot}
         </p>
-        <p className="shrink-0 font-mono text-xs text-[var(--text-tertiary)]">{item.weightGramsSnapshot} g / unité</p>
+        <p className="shrink-0 font-mono text-xs text-[var(--text-tertiary)]">
+          {item.weightGramsSnapshot} g / unité
+          {weightPerKcal !== null && ` · ${weightPerKcal.toFixed(2)} g/kcal`}
+        </p>
       </div>
       <div className="flex items-center gap-3">
         <Checkbox checked={item.checked} onChange={onToggle} />

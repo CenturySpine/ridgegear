@@ -38,6 +38,7 @@ export type GearItem = {
   photos: GearPhoto[];
   coverPhotoUrl: string | null;
   createdAt: number;
+  kcal?: number;
 };
 
 export type GearItemInput = {
@@ -46,4 +47,5 @@ export type GearItemInput = {
   weightGrams: number;
   brand: string;
   notes: string;
+  kcal?: number;
 };

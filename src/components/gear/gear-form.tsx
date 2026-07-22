@@ -24,6 +24,7 @@ export function GearForm({ existingItem }: { existingItem?: GearItem }) {
   const [name, setName] = useState(existingItem?.name ?? "");
   const [category, setCategory] = useState<GearCategory>(existingItem?.category ?? "divers");
   const [weightGrams, setWeightGrams] = useState(existingItem?.weightGrams?.toString() ?? "");
+  const [kcal, setKcal] = useState(existingItem?.kcal?.toString() ?? "");
   const [brand, setBrand] = useState(existingItem?.brand ?? "");
   const [notes, setNotes] = useState(existingItem?.notes ?? "");
 
@@ -60,6 +61,7 @@ export function GearForm({ existingItem }: { existingItem?: GearItem }) {
         weightGrams: Number(weightGrams) || 0,
         brand,
         notes,
+        ...(category === "alimentation" ? { kcal: Number(kcal) || 0 } : {}),
       };
 
       const itemId = existingItem ? existingItem.id : await createGearItem(user.uid, input);
@@ -116,6 +118,25 @@ export function GearForm({ existingItem }: { existingItem?: GearItem }) {
           onChange={(e) => setWeightGrams(e.target.value)}
         />
       </div>
+
+      {category === "alimentation" && (
+        <div className="space-y-1">
+          <Input
+            id="kcal"
+            label="Apport calorique"
+            type="number"
+            min={0}
+            suffix="kcal"
+            value={kcal}
+            onChange={(e) => setKcal(e.target.value)}
+          />
+          {Number(weightGrams) > 0 && Number(kcal) > 0 && (
+            <p className="text-xs text-[var(--text-tertiary)]">
+              Rapport poids/calorie : {(Number(weightGrams) / Number(kcal)).toFixed(2)} g/kcal
+            </p>
+          )}
+        </div>
+      )}
 
       <Input id="brand" label="Marque" value={brand} onChange={(e) => setBrand(e.target.value)} />
 
