@@ -82,7 +82,13 @@ export default function GearPage() {
                 <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
                   {groupItems.map((item) => (
                     <Link key={item.id} href={`/gear/${item.id}`} className="!text-inherit !no-underline hover:!text-inherit hover:!no-underline">
-                      <GearCard name={item.name} weightGrams={item.weightGrams} category={item.category} photoUrl={item.coverPhotoUrl} />
+                      <GearCard
+                        name={item.name}
+                        weightGrams={item.weightGrams}
+                        category={item.category}
+                        kcal={item.kcal}
+                        photoUrl={item.coverPhotoUrl}
+                      />
                     </Link>
                   ))}
                 </div>

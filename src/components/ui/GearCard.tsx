@@ -6,6 +6,7 @@ export interface GearCardProps {
   name: string;
   weightGrams: number;
   category?: GearCategory;
+  kcal?: number;
   photoUrl?: string | null;
   onClick?: () => void;
 }
@@ -22,7 +23,8 @@ function CategoryIcon({ category }: { category: GearCategory }) {
   );
 }
 
-export function GearCard({ name, weightGrams, category, photoUrl, onClick }: GearCardProps) {
+export function GearCard({ name, weightGrams, category, kcal, photoUrl, onClick }: GearCardProps) {
+  const weightPerKcal = category === "alimentation" && kcal ? weightGrams / kcal : null;
   return (
     <div
       onClick={onClick}
@@ -39,7 +41,10 @@ export function GearCard({ name, weightGrams, category, photoUrl, onClick }: Gea
       <div className="flex flex-col gap-1.5 p-3">
         <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{name}</p>
         <div className="flex items-center justify-between">
-          <span className="font-mono text-xs text-[var(--text-secondary)]">{weightGrams} g</span>
+          <span className="font-mono text-xs text-[var(--text-secondary)]">
+            {weightGrams} g
+            {weightPerKcal !== null && ` · ${weightPerKcal.toFixed(2)} g/kcal`}
+          </span>
           {category && <CategoryIcon category={category} />}
         </div>
       </div>
