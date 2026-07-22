@@ -8,33 +8,24 @@ function formatWeight(grams: number): string {
 
 export interface ChecklistRowProps {
   item: ProjectItem;
+  coverPhotoUrl?: string | null;
   onToggle: () => void;
   onQuantityChange: (quantity: number) => void;
   onRemove: () => void;
 }
 
-export function ChecklistRow({ item, onToggle, onQuantityChange, onRemove }: ChecklistRowProps) {
+export function ChecklistRow({ item, coverPhotoUrl, onToggle, onQuantityChange, onRemove }: ChecklistRowProps) {
   const weight = item.weightGramsSnapshot * item.quantity;
   const [quantityInput, setQuantityInput] = useState(String(item.quantity));
+  const photoUrl = coverPhotoUrl !== undefined ? coverPhotoUrl : item.coverPhotoUrlSnapshot;
 
   useEffect(() => {
     setQuantityInput(String(item.quantity));
   }, [item.quantity]);
 
   return (
-    <div className="flex items-center gap-3 border-b border-[var(--border-default)] py-3">
-      <Checkbox checked={item.checked} onChange={onToggle} />
-      {item.coverPhotoUrlSnapshot ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={item.coverPhotoUrlSnapshot}
-          alt=""
-          className="h-10 w-10 rounded-md object-cover"
-        />
-      ) : (
-        <div className="h-10 w-10 rounded-md bg-[var(--cream-100)]" />
-      )}
-      <div className="flex-1">
+    <div className="flex flex-col gap-2 border-b border-[var(--border-default)] py-3">
+      <div className="flex items-baseline justify-between gap-2">
         <p
           className={`text-sm font-semibold ${
             item.checked ? "text-[var(--text-tertiary)] line-through" : "text-[var(--text-primary)]"
@@ -42,57 +33,72 @@ export function ChecklistRow({ item, onToggle, onQuantityChange, onRemove }: Che
         >
           {item.nameSnapshot}
         </p>
-        <p className="font-mono text-xs text-[var(--text-tertiary)]">{item.weightGramsSnapshot} g / unité</p>
+        <p className="shrink-0 font-mono text-xs text-[var(--text-tertiary)]">{item.weightGramsSnapshot} g / unité</p>
       </div>
-      <div className="flex items-stretch overflow-hidden rounded-sm border border-[var(--border-strong)] bg-[var(--bg-surface)]">
-        <button
-          type="button"
-          aria-label="Diminuer la quantité"
-          disabled={item.quantity <= 1}
-          onClick={() => onQuantityChange(Math.max(1, item.quantity - 1))}
-          className="w-[26px] border-r border-[var(--border-strong)] bg-[var(--cream-100)] font-mono text-sm text-[var(--text-secondary)] disabled:cursor-default disabled:opacity-40"
-        >
-          –
-        </button>
-        <input
-          type="number"
-          min={1}
-          value={quantityInput}
-          onChange={(e) => {
-            const raw = e.target.value;
-            setQuantityInput(raw);
-            const parsed = Number(raw);
-            if (raw !== "" && Number.isFinite(parsed) && parsed >= 1) {
-              onQuantityChange(parsed);
-            }
-          }}
-          onBlur={() => {
-            const parsed = Number(quantityInput);
-            if (quantityInput === "" || !Number.isFinite(parsed) || parsed < 1) {
-              setQuantityInput(String(item.quantity));
-            }
-          }}
-          className="w-10 border-none bg-transparent px-1 py-1.5 text-center font-mono text-sm"
-        />
-        <button
-          type="button"
-          aria-label="Augmenter la quantité"
-          onClick={() => onQuantityChange(item.quantity + 1)}
-          className="w-[26px] border-l border-[var(--border-strong)] bg-[var(--cream-100)] font-mono text-sm text-[var(--text-secondary)]"
-        >
-          +
-        </button>
+      <div className="flex items-center gap-3">
+        <Checkbox checked={item.checked} onChange={onToggle} />
+        {photoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photoUrl}
+            alt=""
+            className="h-10 w-10 shrink-0 rounded-md object-cover"
+          />
+        ) : (
+          <div className="h-10 w-10 shrink-0 rounded-md bg-[var(--cream-100)]" />
+        )}
+        <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
+          <div className="flex items-stretch overflow-hidden rounded-sm border border-[var(--border-strong)] bg-[var(--bg-surface)]">
+            <button
+              type="button"
+              aria-label="Diminuer la quantité"
+              disabled={item.quantity <= 1}
+              onClick={() => onQuantityChange(Math.max(1, item.quantity - 1))}
+              className="w-[26px] border-r border-[var(--border-strong)] bg-[var(--cream-100)] font-mono text-sm text-[var(--text-secondary)] disabled:cursor-default disabled:opacity-40"
+            >
+              –
+            </button>
+            <input
+              type="number"
+              min={1}
+              value={quantityInput}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setQuantityInput(raw);
+                const parsed = Number(raw);
+                if (raw !== "" && Number.isFinite(parsed) && parsed >= 1) {
+                  onQuantityChange(parsed);
+                }
+              }}
+              onBlur={() => {
+                const parsed = Number(quantityInput);
+                if (quantityInput === "" || !Number.isFinite(parsed) || parsed < 1) {
+                  setQuantityInput(String(item.quantity));
+                }
+              }}
+              className="w-10 border-none bg-transparent px-1 py-1.5 text-center font-mono text-sm"
+            />
+            <button
+              type="button"
+              aria-label="Augmenter la quantité"
+              onClick={() => onQuantityChange(item.quantity + 1)}
+              className="w-[26px] border-l border-[var(--border-strong)] bg-[var(--cream-100)] font-mono text-sm text-[var(--text-secondary)]"
+            >
+              +
+            </button>
+          </div>
+          <span className="w-[64px] text-right font-mono text-sm text-[var(--text-secondary)]">
+            {formatWeight(weight)}
+          </span>
+          <button
+            type="button"
+            onClick={onRemove}
+            className="text-xs text-[var(--color-danger)] underline"
+          >
+            Retirer
+          </button>
+        </div>
       </div>
-      <span className="w-[70px] text-right font-mono text-sm text-[var(--text-secondary)]">
-        {formatWeight(weight)}
-      </span>
-      <button
-        type="button"
-        onClick={onRemove}
-        className="text-xs text-[var(--color-danger)] underline"
-      >
-        Retirer
-      </button>
     </div>
   );
 }

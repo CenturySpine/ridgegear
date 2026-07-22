@@ -47,6 +47,11 @@ export function ProjectChecklist({ projectId }: { projectId: string }) {
     return gearItems.filter((g) => !addedIds.has(g.id));
   }, [items, gearItems]);
 
+  const gearItemsById = useMemo(
+    () => new Map(gearItems.map((g) => [g.id, g])),
+    [gearItems]
+  );
+
   const totalWeight = useMemo(
     () => items.reduce((sum, i) => sum + i.weightGramsSnapshot * i.quantity, 0),
     [items]
@@ -121,6 +126,7 @@ export function ProjectChecklist({ projectId }: { projectId: string }) {
             <ChecklistRow
               key={item.id}
               item={item}
+              coverPhotoUrl={gearItemsById.get(item.gearItemId)?.coverPhotoUrl ?? item.coverPhotoUrlSnapshot}
               onToggle={() => handleToggle(item)}
               onQuantityChange={(quantity) => handleQuantityChange(item, quantity)}
               onRemove={() => handleRemove(item)}
