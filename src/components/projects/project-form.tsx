@@ -20,6 +20,7 @@ export function ProjectForm({ existingProject }: { existingProject?: Project }) 
   const [date, setDate] = useState(existingProject?.date ?? "");
   const [location, setLocation] = useState(existingProject?.location ?? "");
   const [backpackItemId, setBackpackItemId] = useState(existingProject?.backpackItemId ?? "");
+  const [planerzTripId, setPlanerzTripId] = useState(existingProject?.planerzTripId ?? "");
   const [backpacks, setBackpacks] = useState<GearItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +48,7 @@ export function ProjectForm({ existingProject }: { existingProject?: Project }) 
         location,
         backpackItemId: backpack?.id ?? null,
         backpackNameSnapshot: backpack?.name ?? null,
+        planerzTripId: planerzTripId.trim() || null,
       };
 
       if (existingProject) {
@@ -95,6 +97,15 @@ export function ProjectForm({ existingProject }: { existingProject?: Project }) 
           </p>
         )}
       </div>
+
+      <Input
+        id="planerzTripId"
+        label="Voyage Planerz"
+        hint="https://planerz.centuryspine.org/trips/<identifiant>"
+        placeholder="Nol49U2ZN9c994o6A24p"
+        value={planerzTripId}
+        onChange={(e) => setPlanerzTripId(e.target.value)}
+      />
 
       {error && <p className="text-sm text-[var(--color-danger)]">{error}</p>}
 

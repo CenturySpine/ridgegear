@@ -5,6 +5,7 @@ export type Project = {
   location: string;
   backpackItemId: string | null;
   backpackNameSnapshot: string | null;
+  planerzTripId: string | null;
   createdAt: number;
 };
 
@@ -14,6 +15,7 @@ export type ProjectInput = {
   location: string;
   backpackItemId: string | null;
   backpackNameSnapshot: string | null;
+  planerzTripId: string | null;
 };
 
 export type ProjectItem = {

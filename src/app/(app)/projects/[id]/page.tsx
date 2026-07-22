@@ -44,6 +44,16 @@ export default function ProjectDetailPage() {
             {project.date} — {project.location}
             {project.backpackNameSnapshot && ` — ${project.backpackNameSnapshot}`}
           </p>
+          {project.planerzTripId && (
+            <a
+              href={`https://planerz.centuryspine.org/trips/${project.planerzTripId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-[var(--accent-primary)] underline underline-offset-2"
+            >
+              Voir le voyage sur Planerz
+            </a>
+          )}
         </div>
         <Button variant="secondary" onClick={() => setEditing(true)}>
           Modifier

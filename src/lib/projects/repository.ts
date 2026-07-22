@@ -33,6 +33,7 @@ function projectFromDoc(id: string, data: Record<string, unknown>): Project {
     location: (data.location as string) ?? "",
     backpackItemId: (data.backpackItemId as string) ?? null,
     backpackNameSnapshot: (data.backpackNameSnapshot as string) ?? null,
+    planerzTripId: (data.planerzTripId as string) ?? null,
     createdAt: createdAt ? createdAt.toMillis() : Date.now(),
   };
 }
