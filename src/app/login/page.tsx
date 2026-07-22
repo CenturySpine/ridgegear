@@ -18,7 +18,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!loading && user) {
-      router.replace("/gear");
+      router.replace("/home");
     }
   }, [loading, user, router]);
 
@@ -36,7 +36,7 @@ export default function LoginPage() {
       } else {
         await signUp(email, password);
       }
-      router.replace("/gear");
+      router.replace("/home");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Une erreur est survenue");
     } finally {
@@ -48,7 +48,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await signInWithGoogle();
-      router.replace("/gear");
+      router.replace("/home");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Une erreur est survenue");
     }

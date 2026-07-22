@@ -6,8 +6,9 @@ import { useAuth } from "@/contexts/auth-context";
 import { NavBar } from "@/components/ui/NavBar";
 
 const NAV_ITEMS = [
-  { href: "/gear", label: "Matériel" },
-  { href: "/projects", label: "Projets" },
+  { href: "/home", label: "Accueil", icon: "house" },
+  { href: "/gear", label: "Matériel", icon: "backpack" },
+  { href: "/projects", label: "Projets", icon: "map-trifold" },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
