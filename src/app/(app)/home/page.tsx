@@ -58,6 +58,15 @@ export default function HomePage() {
           accent="var(--clay-600)"
         />
       </div>
+
+      <a
+        href="https://planerz.centuryspine.org/about"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-6 block text-center text-sm text-[var(--text-tertiary)] underline"
+      >
+        À propos
+      </a>
     </div>
   );
 }

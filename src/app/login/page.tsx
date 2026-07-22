@@ -112,6 +112,15 @@ export default function LoginPage() {
             ? "Pas de compte ? Inscris-toi"
             : "Déjà un compte ? Connecte-toi"}
         </button>
+
+        <a
+          href="https://planerz.centuryspine.org/about"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block w-full text-center text-sm text-[var(--text-tertiary)] underline"
+        >
+          À propos
+        </a>
       </div>
     </div>
   );
