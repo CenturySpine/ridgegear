@@ -14,13 +14,53 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = "https://ridgegear.centuryspine.org";
+const title = "Ridgegear";
+const description = "Gestion de matériel, projets et checklists de sac à dos";
+
 export const metadata: Metadata = {
-  title: "Ridgegear",
-  description: "Gestion de matériel, projets et checklists de sac à dos",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: title,
+    template: `%s | ${title}`,
+  },
+  description,
+  applicationName: title,
+  keywords: [
+    "randonnée",
+    "trekking",
+    "matériel outdoor",
+    "gestion de matériel",
+    "checklist sac à dos",
+    "ultralight",
+    "backpacking",
+  ],
+  authors: [{ name: "CenturySpine" }],
+  creator: "CenturySpine",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    title,
+    description,
+    url: siteUrl,
+    siteName: title,
+    locale: "fr_FR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Ridgegear",
+    title,
   },
 };
 
