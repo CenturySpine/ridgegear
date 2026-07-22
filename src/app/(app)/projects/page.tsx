@@ -41,7 +41,7 @@ export default function ProjectsPage() {
           <li key={project.id}>
             <Link
               href={`/projects/${project.id}`}
-              className="flex items-center justify-between rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 transition-shadow duration-[var(--duration-base)] hover:shadow-[var(--shadow-md)]"
+              className="flex items-center justify-between rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 !text-inherit !no-underline transition-shadow duration-[var(--duration-base)] hover:!text-inherit hover:!no-underline hover:shadow-[var(--shadow-md)]"
             >
               <div>
                 <p className="text-sm font-semibold text-[var(--text-primary)]">{project.name}</p>

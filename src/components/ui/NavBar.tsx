@@ -25,17 +25,17 @@ export function NavBar({ brand, items, onLogout }: NavBarProps) {
           <Icon name="mountains" weight="fill" color="var(--clay-600)" />
           {brand}
         </span>
-        <nav className="flex gap-5">
+        <nav className="flex items-center gap-5">
           {items.map((item) => {
             const active = pathname?.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`pb-1 text-sm font-medium no-underline ${
+                className={`!no-underline py-0.5 text-sm font-medium hover:!no-underline ${
                   active
-                    ? "border-b-2 border-[var(--accent-secondary)] text-[var(--text-primary)]"
-                    : "border-b-2 border-transparent text-[var(--text-secondary)]"
+                    ? "shadow-[inset_0_-2px_0_var(--accent-secondary)] text-[var(--text-primary)]"
+                    : "text-[var(--text-secondary)]"
                 }`}
               >
                 {item.label}

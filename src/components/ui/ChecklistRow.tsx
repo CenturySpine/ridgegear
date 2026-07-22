@@ -44,26 +44,45 @@ export function ChecklistRow({ item, onToggle, onQuantityChange, onRemove }: Che
         </p>
         <p className="font-mono text-xs text-[var(--text-tertiary)]">{item.weightGramsSnapshot} g / unité</p>
       </div>
-      <input
-        type="number"
-        min={1}
-        value={quantityInput}
-        onChange={(e) => {
-          const raw = e.target.value;
-          setQuantityInput(raw);
-          const parsed = Number(raw);
-          if (raw !== "" && Number.isFinite(parsed) && parsed >= 1) {
-            onQuantityChange(parsed);
-          }
-        }}
-        onBlur={() => {
-          const parsed = Number(quantityInput);
-          if (quantityInput === "" || !Number.isFinite(parsed) || parsed < 1) {
-            setQuantityInput(String(item.quantity));
-          }
-        }}
-        className="w-13 rounded-sm border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1.5 font-mono text-sm"
-      />
+      <div className="flex items-stretch overflow-hidden rounded-sm border border-[var(--border-strong)] bg-[var(--bg-surface)]">
+        <button
+          type="button"
+          aria-label="Diminuer la quantité"
+          disabled={item.quantity <= 1}
+          onClick={() => onQuantityChange(Math.max(1, item.quantity - 1))}
+          className="w-[26px] border-r border-[var(--border-strong)] bg-[var(--cream-100)] font-mono text-sm text-[var(--text-secondary)] disabled:cursor-default disabled:opacity-40"
+        >
+          –
+        </button>
+        <input
+          type="number"
+          min={1}
+          value={quantityInput}
+          onChange={(e) => {
+            const raw = e.target.value;
+            setQuantityInput(raw);
+            const parsed = Number(raw);
+            if (raw !== "" && Number.isFinite(parsed) && parsed >= 1) {
+              onQuantityChange(parsed);
+            }
+          }}
+          onBlur={() => {
+            const parsed = Number(quantityInput);
+            if (quantityInput === "" || !Number.isFinite(parsed) || parsed < 1) {
+              setQuantityInput(String(item.quantity));
+            }
+          }}
+          className="w-10 border-none bg-transparent px-1 py-1.5 text-center font-mono text-sm"
+        />
+        <button
+          type="button"
+          aria-label="Augmenter la quantité"
+          onClick={() => onQuantityChange(item.quantity + 1)}
+          className="w-[26px] border-l border-[var(--border-strong)] bg-[var(--cream-100)] font-mono text-sm text-[var(--text-secondary)]"
+        >
+          +
+        </button>
+      </div>
       <span className="w-[70px] text-right font-mono text-sm text-[var(--text-secondary)]">
         {formatWeight(weight)}
       </span>

@@ -11,17 +11,21 @@ export type GearCategory =
   | "sac"
   | "electronique"
   | "hygiene"
+  | "alimentation"
+  | "hydratation"
   | "divers";
 
 export const GEAR_CATEGORIES: { value: GearCategory; label: string }[] = [
   { value: "abri", label: "Abri" },
+  { value: "alimentation", label: "Alimentation" },
   { value: "couchage", label: "Couchage" },
   { value: "cuisine", label: "Cuisine" },
-  { value: "vetement", label: "Vêtement" },
-  { value: "sac", label: "Sac" },
-  { value: "electronique", label: "Électronique" },
-  { value: "hygiene", label: "Hygiène" },
   { value: "divers", label: "Divers" },
+  { value: "electronique", label: "Électronique" },
+  { value: "hydratation", label: "Hydratation" },
+  { value: "hygiene", label: "Hygiène" },
+  { value: "sac", label: "Sac" },
+  { value: "vetement", label: "Vêtement" },
 ];
 
 export type GearItem = {

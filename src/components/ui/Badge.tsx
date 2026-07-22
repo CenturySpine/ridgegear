@@ -8,6 +8,8 @@ const CATEGORY_STYLE: Record<GearCategory, string> = {
   sac: "bg-[var(--forest-200)] text-[var(--forest-800)]",
   electronique: "bg-[var(--ink-100)] text-[var(--ink-700)]",
   hygiene: "bg-[var(--color-success-bg)] text-[var(--color-success)]",
+  alimentation: "bg-[var(--clay-200)] text-[var(--clay-700)]",
+  hydratation: "bg-[var(--ink-200)] text-[var(--ink-800)]",
   divers: "bg-[var(--ink-100)] text-[var(--ink-600)]",
 };
 

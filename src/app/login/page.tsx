@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { Input } from "@/components/ui/Input";
@@ -16,8 +16,13 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (!loading && user) {
+      router.replace("/gear");
+    }
+  }, [loading, user, router]);
+
   if (!loading && user) {
-    router.replace("/gear");
     return null;
   }
 
