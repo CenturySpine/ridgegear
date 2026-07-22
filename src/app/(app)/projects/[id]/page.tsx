@@ -23,6 +23,12 @@ export default function ProjectDetailPage() {
       .finally(() => setLoading(false));
   }, [user, params.id]);
 
+  function handleSaved() {
+    if (!user) return;
+    getProject(user.uid, params.id).then(setProject);
+    setEditing(false);
+  }
+
   if (loading) return <p className="text-sm text-[var(--text-tertiary)]">Chargement...</p>;
   if (!project) return <p className="text-sm text-[var(--text-tertiary)]">Projet introuvable.</p>;
 
@@ -30,7 +36,7 @@ export default function ProjectDetailPage() {
     return (
       <div>
         <h1 className="mb-6 text-lg font-semibold text-[var(--text-primary)]">Modifier {project.name}</h1>
-        <ProjectForm existingProject={project} />
+        <ProjectForm existingProject={project} onSaved={handleSaved} />
       </div>
     );
   }

@@ -12,7 +12,13 @@ import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
-export function ProjectForm({ existingProject }: { existingProject?: Project }) {
+export function ProjectForm({
+  existingProject,
+  onSaved,
+}: {
+  existingProject?: Project;
+  onSaved?: () => void;
+}) {
   const { user } = useAuth();
   const router = useRouter();
 
@@ -53,12 +59,13 @@ export function ProjectForm({ existingProject }: { existingProject?: Project }) 
 
       if (existingProject) {
         await updateProject(user.uid, existingProject.id, input);
-        router.replace(`/projects/${existingProject.id}`);
+        router.refresh();
+        onSaved?.();
       } else {
         const id = await createProject(user.uid, input);
         router.replace(`/projects/${id}`);
+        router.refresh();
       }
-      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Une erreur est survenue");
     } finally {
