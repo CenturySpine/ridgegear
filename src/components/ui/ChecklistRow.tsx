@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import { Checkbox } from "./Checkbox";
 import type { ProjectItem } from "@/types/project";
-
-function formatWeight(grams: number): string {
-  return grams >= 1000 ? `${(grams / 1000).toFixed(2)} kg` : `${grams} g`;
-}
+import { formatWeight } from "@/lib/format";
 
 export interface ChecklistRowProps {
   item: ProjectItem;

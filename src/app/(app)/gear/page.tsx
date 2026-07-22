@@ -1,19 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/auth-context";
 import { listGearItems } from "@/lib/gear/repository";
-import type { GearItem } from "@/types/gear";
+import { GEAR_CATEGORIES, type GearCategory, type GearItem } from "@/types/gear";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { GearCard } from "@/components/ui/GearCard";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { CategoryGroupHeader } from "@/components/ui/CategoryGroupHeader";
 
 export default function GearPage() {
   const { user } = useAuth();
   const [items, setItems] = useState<GearItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [collapsedCategories, setCollapsedCategories] = useState<Set<GearCategory>>(new Set());
 
   useEffect(() => {
     if (!user) return;
@@ -21,6 +23,28 @@ export default function GearPage() {
       .then(setItems)
       .finally(() => setLoading(false));
   }, [user]);
+
+  const groups = useMemo(() => {
+    const byCategory = new Map<GearCategory, GearItem[]>();
+    for (const item of items) {
+      const list = byCategory.get(item.category) ?? [];
+      list.push(item);
+      byCategory.set(item.category, list);
+    }
+    return GEAR_CATEGORIES.map((c) => ({
+      category: c.value,
+      items: byCategory.get(c.value) ?? [],
+    })).filter((g) => g.items.length > 0);
+  }, [items]);
+
+  function toggleCategory(category: GearCategory) {
+    setCollapsedCategories((prev) => {
+      const next = new Set(prev);
+      if (next.has(category)) next.delete(category);
+      else next.add(category);
+      return next;
+    });
+  }
 
   return (
     <div>
@@ -41,12 +65,31 @@ export default function GearPage() {
         />
       )}
 
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-        {items.map((item) => (
-          <Link key={item.id} href={`/gear/${item.id}`} className="!text-inherit !no-underline hover:!text-inherit hover:!no-underline">
-            <GearCard name={item.name} weightGrams={item.weightGrams} category={item.category} photoUrl={item.coverPhotoUrl} />
-          </Link>
-        ))}
+      <div className="mt-6 flex flex-col gap-3">
+        {groups.map(({ category, items: groupItems }) => {
+          const collapsed = collapsedCategories.has(category);
+          const totalWeight = groupItems.reduce((sum, i) => sum + i.weightGrams, 0);
+          return (
+            <div key={category}>
+              <CategoryGroupHeader
+                category={category}
+                count={groupItems.length}
+                totalWeightGrams={totalWeight}
+                collapsed={collapsed}
+                onToggle={() => toggleCategory(category)}
+              />
+              {!collapsed && (
+                <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+                  {groupItems.map((item) => (
+                    <Link key={item.id} href={`/gear/${item.id}`} className="!text-inherit !no-underline hover:!text-inherit hover:!no-underline">
+                      <GearCard name={item.name} weightGrams={item.weightGrams} category={item.category} photoUrl={item.coverPhotoUrl} />
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

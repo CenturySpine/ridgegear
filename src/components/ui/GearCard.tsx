@@ -1,5 +1,6 @@
 import { Icon } from "./Icon";
 import type { GearCategory } from "@/types/gear";
+import { CATEGORY_COLOR, CATEGORY_ICON } from "@/lib/gear/category-style";
 
 export interface GearCardProps {
   name: string;
@@ -9,38 +10,12 @@ export interface GearCardProps {
   onClick?: () => void;
 }
 
-const CATEGORY_STYLE: Record<GearCategory, string> = {
-  abri: "#dde3d3",
-  couchage: "#f2e8d5",
-  cuisine: "#f2e8d5",
-  vetement: "#e3ecee",
-  sac: "#b7c2ab",
-  electronique: "#e3e0d4",
-  hygiene: "#e6ede2",
-  alimentation: "#ecd4b8",
-  hydratation: "#ded8cd",
-  divers: "#e3e0d4",
-};
-
-const CATEGORY_ICON: Record<GearCategory, string> = {
-  abri: "tent",
-  couchage: "moon-stars",
-  cuisine: "cooking-pot",
-  vetement: "t-shirt",
-  sac: "backpack",
-  electronique: "battery-charging",
-  hygiene: "sparkle",
-  alimentation: "hamburger",
-  hydratation: "drop",
-  divers: "dots-three",
-};
-
 function CategoryIcon({ category }: { category: GearCategory }) {
   return (
     <span
       title={category}
       className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
-      style={{ background: CATEGORY_STYLE[category] ?? CATEGORY_STYLE.divers }}
+      style={{ background: CATEGORY_COLOR[category] ?? CATEGORY_COLOR.divers }}
     >
       <Icon name={CATEGORY_ICON[category] ?? "dots-three"} size={11} color="var(--ink-700)" />
     </span>

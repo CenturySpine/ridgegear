@@ -10,10 +10,11 @@ import {
   setProjectItemChecked,
   setProjectItemQuantity,
 } from "@/lib/projects/repository";
-import type { GearItem } from "@/types/gear";
+import { GEAR_CATEGORIES, type GearCategory, type GearItem } from "@/types/gear";
 import type { ProjectItem } from "@/types/project";
 import { WeightStat } from "@/components/ui/WeightStat";
 import { ChecklistRow } from "@/components/ui/ChecklistRow";
+import { CategoryGroupHeader } from "@/components/ui/CategoryGroupHeader";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -25,6 +26,7 @@ export function ProjectChecklist({ projectId }: { projectId: string }) {
   const [gearItems, setGearItems] = useState<GearItem[]>([]);
   const [selectedGearId, setSelectedGearId] = useState("");
   const [loading, setLoading] = useState(true);
+  const [collapsedCategories, setCollapsedCategories] = useState<Set<GearCategory>>(new Set());
 
   async function reload() {
     if (!user) return;
@@ -63,6 +65,29 @@ export function ProjectChecklist({ projectId }: { projectId: string }) {
         .reduce((sum, i) => sum + i.weightGramsSnapshot * i.quantity, 0),
     [items]
   );
+
+  const groups = useMemo(() => {
+    const byCategory = new Map<GearCategory, ProjectItem[]>();
+    for (const item of items) {
+      const category = gearItemsById.get(item.gearItemId)?.category ?? "divers";
+      const list = byCategory.get(category) ?? [];
+      list.push(item);
+      byCategory.set(category, list);
+    }
+    return GEAR_CATEGORIES.map((c) => ({
+      category: c.value,
+      items: byCategory.get(c.value) ?? [],
+    })).filter((g) => g.items.length > 0);
+  }, [items, gearItemsById]);
+
+  function toggleCategory(category: GearCategory) {
+    setCollapsedCategories((prev) => {
+      const next = new Set(prev);
+      if (next.has(category)) next.delete(category);
+      else next.add(category);
+      return next;
+    });
+  }
 
   async function handleAdd() {
     if (!user || !selectedGearId) return;
@@ -121,17 +146,39 @@ export function ProjectChecklist({ projectId }: { projectId: string }) {
       {items.length === 0 ? (
         <EmptyState icon={<Icon name="backpack" size={36} />} title="Aucun objet dans ce sac pour l'instant" />
       ) : (
-        <div>
-          {items.map((item) => (
-            <ChecklistRow
-              key={item.id}
-              item={item}
-              coverPhotoUrl={gearItemsById.get(item.gearItemId)?.coverPhotoUrl ?? item.coverPhotoUrlSnapshot}
-              onToggle={() => handleToggle(item)}
-              onQuantityChange={(quantity) => handleQuantityChange(item, quantity)}
-              onRemove={() => handleRemove(item)}
-            />
-          ))}
+        <div className="flex flex-col gap-3">
+          {groups.map(({ category, items: groupItems }) => {
+            const collapsed = collapsedCategories.has(category);
+            const totalWeight = groupItems.reduce(
+              (sum, i) => sum + i.weightGramsSnapshot * i.quantity,
+              0
+            );
+            return (
+              <div key={category}>
+                <CategoryGroupHeader
+                  category={category}
+                  count={groupItems.length}
+                  totalWeightGrams={totalWeight}
+                  collapsed={collapsed}
+                  onToggle={() => toggleCategory(category)}
+                />
+                {!collapsed && (
+                  <div>
+                    {groupItems.map((item) => (
+                      <ChecklistRow
+                        key={item.id}
+                        item={item}
+                        coverPhotoUrl={gearItemsById.get(item.gearItemId)?.coverPhotoUrl ?? item.coverPhotoUrlSnapshot}
+                        onToggle={() => handleToggle(item)}
+                        onQuantityChange={(quantity) => handleQuantityChange(item, quantity)}
+                        onRemove={() => handleRemove(item)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
