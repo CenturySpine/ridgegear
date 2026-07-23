@@ -10,6 +10,7 @@ export interface ChecklistRowProps {
   selectedDays?: string[];
   onToggleDay?: (day: string) => void;
   onQuantityChange: (quantity: number) => void;
+  onToggleOutOfBag: () => void;
   onRemove: () => void;
 }
 
@@ -21,6 +22,7 @@ export function ChecklistRow({
   selectedDays = [],
   onToggleDay,
   onQuantityChange,
+  onToggleOutOfBag,
   onRemove,
 }: ChecklistRowProps) {
   const weight = item.weightGramsSnapshot * item.quantity;
@@ -92,9 +94,24 @@ export function ChecklistRow({
               +
             </button>
           </div>
-          <span className="w-[64px] text-right font-mono text-sm text-[var(--text-secondary)]">
+          <span
+            className={`w-[64px] text-right font-mono text-sm ${
+              item.outOfBag ? "text-[var(--text-tertiary)] line-through" : "text-[var(--text-secondary)]"
+            }`}
+          >
             {formatWeight(weight)}
           </span>
+          <button
+            type="button"
+            onClick={onToggleOutOfBag}
+            className={`rounded-full px-2 py-1 text-xs font-semibold whitespace-nowrap ${
+              item.outOfBag
+                ? "bg-[var(--color-success)] text-white"
+                : "border border-[var(--border-strong)] text-[var(--text-secondary)]"
+            }`}
+          >
+            Hors sac
+          </button>
           <button
             type="button"
             onClick={onRemove}

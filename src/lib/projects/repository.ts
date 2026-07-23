@@ -52,6 +52,7 @@ function projectItemFromDoc(id: string, data: Record<string, unknown>): ProjectI
         ? [data.day as string]
         : [],
     coverPhotoUrlSnapshot: (data.coverPhotoUrlSnapshot as string) ?? null,
+    outOfBag: (data.outOfBag as boolean) ?? false,
   };
 }
 
@@ -109,6 +110,7 @@ export async function addProjectItem(
     weightGramsSnapshot: gearItem.weightGrams,
     days: [],
     coverPhotoUrlSnapshot: gearItem.coverPhotoUrl,
+    outOfBag: false,
   });
 }
 
@@ -119,6 +121,15 @@ export async function setProjectItemQuantity(
   quantity: number
 ): Promise<void> {
   await updateDoc(doc(projectItemsCollection(uid, projectId), itemId), { quantity });
+}
+
+export async function setProjectItemOutOfBag(
+  uid: string,
+  projectId: string,
+  itemId: string,
+  outOfBag: boolean
+): Promise<void> {
+  await updateDoc(doc(projectItemsCollection(uid, projectId), itemId), { outOfBag });
 }
 
 export async function setProjectItemDays(

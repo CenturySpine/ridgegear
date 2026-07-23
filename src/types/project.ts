@@ -28,4 +28,5 @@ export type ProjectItem = {
   weightGramsSnapshot: number;
   days: string[]; // ISO dates, one entry per unit consumed that day, length <= quantity
   coverPhotoUrlSnapshot: string | null;
+  outOfBag: boolean; // "hors sac" — excluded from carried weight totals
 };

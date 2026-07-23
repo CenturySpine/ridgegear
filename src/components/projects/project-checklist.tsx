@@ -8,6 +8,7 @@ import {
   listProjectItems,
   removeProjectItem,
   setProjectItemDays,
+  setProjectItemOutOfBag,
   setProjectItemQuantity,
 } from "@/lib/projects/repository";
 import { GEAR_CATEGORIES, type GearCategory, type GearItem } from "@/types/gear";
@@ -75,6 +76,7 @@ export function ProjectChecklist({ project, projectId }: { project: Project; pro
   const activeDay = viewDay ?? dayList[0]?.value ?? null;
 
   const carried = (i: ProjectItem) => {
+    if (i.outOfBag) return 0;
     const gearItem = gearItemsById.get(i.gearItemId);
     if (activeDay && gearItem?.category === "alimentation" && i.days.length > 0) {
       const consumedUnits = Math.min(
@@ -135,6 +137,13 @@ export function ProjectChecklist({ project, projectId }: { project: Project; pro
     } else {
       setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, quantity } : i)));
     }
+  }
+
+  async function handleToggleOutOfBag(item: ProjectItem) {
+    if (!user) return;
+    const outOfBag = !item.outOfBag;
+    await setProjectItemOutOfBag(user.uid, projectId, item.id, outOfBag);
+    setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, outOfBag } : i)));
   }
 
   async function handleRemove(item: ProjectItem) {
@@ -220,7 +229,7 @@ export function ProjectChecklist({ project, projectId }: { project: Project; pro
           {groups.map(({ category, items: groupItems }) => {
             const collapsed = collapsedCategories.has(category);
             const totalWeight = groupItems.reduce(
-              (sum, i) => sum + i.weightGramsSnapshot * i.quantity,
+              (sum, i) => sum + (i.outOfBag ? 0 : i.weightGramsSnapshot * i.quantity),
               0
             );
             return (
@@ -244,6 +253,7 @@ export function ProjectChecklist({ project, projectId }: { project: Project; pro
                         selectedDays={item.days}
                         onToggleDay={(day) => handleDayToggle(item, day)}
                         onQuantityChange={(quantity) => handleQuantityChange(item, quantity)}
+                        onToggleOutOfBag={() => handleToggleOutOfBag(item)}
                         onRemove={() => handleRemove(item)}
                       />
                     ))}
