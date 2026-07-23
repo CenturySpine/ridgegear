@@ -134,6 +134,22 @@ export function ProjectChecklist({
     [items, activeDay, gearItemsById, includeWater]
   );
 
+  const { grossWeight: alimentationGrossWeight, netWeight: alimentationNetWeight } = useMemo(() => {
+    if (!activeDay) return { grossWeight: 0, netWeight: 0 };
+    let grossWeight = 0;
+    let netWeight = 0;
+    for (const i of items) {
+      const gearItem = gearItemsById.get(i.gearItemId);
+      if (gearItem?.category !== "alimentation") continue;
+      const unitsForDay = i.days.filter((d) => d === activeDay).length;
+      if (unitsForDay === 0) continue;
+      grossWeight += unitsForDay * i.weightGramsSnapshot;
+      netWeight += unitsForDay * (gearItem.netWeightGrams ?? i.weightGramsSnapshot);
+    }
+    return { grossWeight, netWeight };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, activeDay, gearItemsById]);
+
   const groups = useMemo(() => {
     const byCategory = new Map<GearCategory, ProjectItem[]>();
     for (const item of items) {
@@ -224,6 +240,12 @@ export function ProjectChecklist({
             grams={totalWeight}
             size="lg"
           />
+          {activeDay && alimentationGrossWeight > 0 && (
+            <>
+              <WeightStat label="Alim. du jour — brut" grams={alimentationGrossWeight} size="md" />
+              <WeightStat label="Alim. du jour — net" grams={alimentationNetWeight} size="md" />
+            </>
+          )}
           {hasWaterItems && (
             <button
               type="button"
