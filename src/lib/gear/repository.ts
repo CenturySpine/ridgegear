@@ -20,10 +20,11 @@ function gearCollection(uid: string) {
 
 function fromDoc(id: string, data: Record<string, unknown>): GearItem {
   const createdAt = data.createdAt as Timestamp | undefined;
+  const category = (data.category as GearItem["category"]) ?? "divers";
   return {
     id,
     name: (data.name as string) ?? "",
-    category: (data.category as GearItem["category"]) ?? "divers",
+    category,
     weightGrams: (data.weightGrams as number) ?? 0,
     brand: (data.brand as string) ?? "",
     notes: (data.notes as string) ?? "",
@@ -32,6 +33,8 @@ function fromDoc(id: string, data: Record<string, unknown>): GearItem {
     createdAt: createdAt ? createdAt.toMillis() : Date.now(),
     kcal: data.kcal as number | undefined,
     netWeightGrams: data.netWeightGrams as number | undefined,
+    capacityMl:
+      (data.capacityMl as number | undefined) ?? (category === "hydratation" ? 1000 : undefined),
   };
 }
 

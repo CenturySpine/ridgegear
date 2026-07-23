@@ -30,4 +30,6 @@ export type ProjectItem = {
   coverPhotoUrlSnapshot: string | null;
   outOfBag: boolean; // "hors sac" — excluded from carried weight totals
   checked: boolean; // packing mode: item physically packed
+  capacityMlSnapshot?: number; // hydratation only — capacity of one unit, in ml
+  filledMl?: number; // hydratation only — total water carried across all units, in ml
 };

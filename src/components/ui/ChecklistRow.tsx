@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react";
 import type { ProjectItem } from "@/types/project";
 import { formatWeight } from "@/lib/format";
+import { MlStepper } from "@/components/ui/MlStepper";
 
 export interface ChecklistRowProps {
   item: ProjectItem;
   coverPhotoUrl?: string | null;
   kcal?: number;
+  capacityMl?: number; // per-unit capacity — falls back to the gear item's contenance when the snapshot predates this feature
+  filledMl?: number;
   days?: { value: string; label: string; title: string }[];
   selectedDays?: string[];
   onToggleDay?: (day: string) => void;
   onQuantityChange: (quantity: number) => void;
+  onFilledMlChange?: (filledMl: number) => void;
   onToggleOutOfBag: () => void;
   onRemove: () => void;
 }
@@ -18,17 +22,22 @@ export function ChecklistRow({
   item,
   coverPhotoUrl,
   kcal,
+  capacityMl,
+  filledMl,
   days,
   selectedDays = [],
   onToggleDay,
   onQuantityChange,
+  onFilledMlChange,
   onToggleOutOfBag,
   onRemove,
 }: ChecklistRowProps) {
-  const weight = item.weightGramsSnapshot * item.quantity;
+  const isHydration = capacityMl !== undefined;
+  const weight = item.weightGramsSnapshot * item.quantity + (isHydration ? (filledMl ?? 0) : 0);
   const [quantityInput, setQuantityInput] = useState(String(item.quantity));
   const photoUrl = coverPhotoUrl !== undefined ? coverPhotoUrl : item.coverPhotoUrlSnapshot;
   const weightPerKcal = kcal && kcal > 0 ? item.weightGramsSnapshot / kcal : null;
+  const capacityTotalMl = isHydration ? capacityMl! * item.quantity : 0;
 
   useEffect(() => {
     setQuantityInput(String(item.quantity));
@@ -147,6 +156,20 @@ export function ChecklistRow({
               </button>
             );
           })}
+        </div>
+      )}
+      {isHydration && (
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-xs text-[var(--text-tertiary)]">Capacité {capacityTotalMl} ml</span>
+          <span className="text-xs text-[var(--text-tertiary)]">Rempli</span>
+          <div className="max-w-[180px] flex-1">
+            <MlStepper
+              value={filledMl ?? 0}
+              onChange={(ml) => onFilledMlChange?.(ml)}
+              min={0}
+              max={capacityTotalMl}
+            />
+          </div>
         </div>
       )}
     </div>

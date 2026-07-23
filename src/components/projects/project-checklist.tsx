@@ -8,6 +8,7 @@ import {
   listProjectItems,
   removeProjectItem,
   setProjectItemDays,
+  setProjectItemFilledMl,
   setProjectItemOutOfBag,
   setProjectItemQuantity,
 } from "@/lib/projects/repository";
@@ -38,6 +39,7 @@ export function ProjectChecklist({
   const [loading, setLoading] = useState(true);
   const { isCollapsed, toggle: toggleCategory } = usePersistentCollapse(`ridgegear:collapsed:project:${projectId}`);
   const [viewDay, setViewDay] = useState<string | null>(null);
+  const [includeWater, setIncludeWater] = useState(true);
 
   async function reload() {
     if (!user) return;
@@ -89,9 +91,25 @@ export function ProjectChecklist({
 
   const activeDay = viewDay ?? dayList[0]?.value ?? null;
 
+  // Falls back to the gear item's contenance for project items added before this feature existed
+  // (their capacityMlSnapshot was never persisted).
+  function capacityMlFor(i: ProjectItem): number | undefined {
+    if (i.capacityMlSnapshot !== undefined) return i.capacityMlSnapshot;
+    const gearItem = gearItemsById.get(i.gearItemId);
+    return gearItem?.category === "hydratation" ? gearItem.capacityMl : undefined;
+  }
+
+  // Defaults to "full" when filledMl was never persisted, matching the default for newly added items.
+  function filledMlFor(i: ProjectItem, capacityMl: number | undefined): number {
+    if (i.filledMl !== undefined) return i.filledMl;
+    return capacityMl !== undefined ? capacityMl * i.quantity : 0;
+  }
+
   const carried = (i: ProjectItem) => {
     if (i.outOfBag) return 0;
     const gearItem = gearItemsById.get(i.gearItemId);
+    const capacityMl = capacityMlFor(i);
+    const waterGrams = includeWater && capacityMl !== undefined ? filledMlFor(i, capacityMl) : 0;
     if (activeDay && gearItem?.category === "alimentation" && i.days.length > 0) {
       const consumedUnits = Math.min(
         i.quantity,
@@ -101,12 +119,19 @@ export function ProjectChecklist({
       const packagingWeight = Math.max(0, i.weightGramsSnapshot - (gearItem.netWeightGrams ?? 0));
       return consumedUnits * packagingWeight + remainingUnits * i.weightGramsSnapshot;
     }
-    return i.weightGramsSnapshot * i.quantity;
+    return i.weightGramsSnapshot * i.quantity + waterGrams;
   };
+
+  const hasWaterItems = useMemo(
+    () => items.some((i) => capacityMlFor(i) !== undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [items, gearItemsById]
+  );
 
   const totalWeight = useMemo(
     () => items.reduce((sum, i) => sum + carried(i), 0),
-    [items, activeDay, gearItemsById]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [items, activeDay, gearItemsById, includeWater]
   );
 
   const groups = useMemo(() => {
@@ -135,13 +160,31 @@ export function ProjectChecklist({
   async function handleQuantityChange(item: ProjectItem, quantity: number) {
     if (!user || quantity < 1) return;
     await setProjectItemQuantity(user.uid, projectId, item.id, quantity);
-    if (item.days.length > quantity) {
-      const days = item.days.slice(0, quantity);
-      await setProjectItemDays(user.uid, projectId, item.id, days);
-      setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, quantity, days } : i)));
-    } else {
-      setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, quantity } : i)));
+
+    let filledMl = item.filledMl;
+    const capacityMl = capacityMlFor(item);
+    if (capacityMl !== undefined) {
+      const max = capacityMl * quantity;
+      const current = filledMlFor(item, capacityMl);
+      if (current > max) {
+        filledMl = max;
+        await setProjectItemFilledMl(user.uid, projectId, item.id, max, capacityMl);
+      }
     }
+
+    const days = item.days.length > quantity ? item.days.slice(0, quantity) : item.days;
+    if (days !== item.days) await setProjectItemDays(user.uid, projectId, item.id, days);
+
+    setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, quantity, days, filledMl } : i)));
+  }
+
+  async function handleFilledMlChange(item: ProjectItem, filledMl: number) {
+    if (!user) return;
+    const capacityMl = capacityMlFor(item);
+    await setProjectItemFilledMl(user.uid, projectId, item.id, filledMl, item.capacityMlSnapshot === undefined ? capacityMl : undefined);
+    setItems((prev) =>
+      prev.map((i) => (i.id === item.id ? { ...i, filledMl, capacityMlSnapshot: capacityMl } : i))
+    );
   }
 
   async function handleToggleOutOfBag(item: ProjectItem) {
@@ -171,7 +214,7 @@ export function ProjectChecklist({
   return (
     <div>
       <div className="sticky top-0 z-10 -mx-6 mb-4 flex flex-col gap-3 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-6 py-3">
-        <div className="flex items-baseline gap-8">
+        <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
           <WeightStat
             label={
               activeDay
@@ -181,6 +224,21 @@ export function ProjectChecklist({
             grams={totalWeight}
             size="lg"
           />
+          {hasWaterItems && (
+            <button
+              type="button"
+              aria-pressed={includeWater}
+              onClick={() => setIncludeWater((v) => !v)}
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
+                includeWater
+                  ? "bg-[var(--accent-primary)] text-white"
+                  : "border border-[var(--border-strong)] text-[var(--text-secondary)]"
+              }`}
+            >
+              <Icon name="drop" size={14} />
+              Eau incluse
+            </button>
+          )}
         </div>
         {dayList.length > 1 && (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -218,7 +276,9 @@ export function ProjectChecklist({
               label:
                 g.category === "alimentation" && g.kcal
                   ? `${g.name} (${g.weightGrams} g · ${(g.weightGrams / g.kcal).toFixed(2)} g/kcal)`
-                  : `${g.name} (${g.weightGrams} g)`,
+                  : g.category === "hydratation" && g.capacityMl
+                    ? `${g.name} (${g.weightGrams} g vide · ${g.capacityMl} ml)`
+                    : `${g.name} (${g.weightGrams} g)`,
             }))}
           />
         </div>
@@ -233,10 +293,7 @@ export function ProjectChecklist({
         <div className="flex flex-col gap-3">
           {groups.map(({ category, items: groupItems }) => {
             const collapsed = isCollapsed(category);
-            const totalWeight = groupItems.reduce(
-              (sum, i) => sum + (i.outOfBag ? 0 : i.weightGramsSnapshot * i.quantity),
-              0
-            );
+            const totalWeight = groupItems.reduce((sum, i) => sum + carried(i), 0);
             return (
               <div key={category}>
                 <CategoryGroupHeader
@@ -248,20 +305,26 @@ export function ProjectChecklist({
                 />
                 {!collapsed && (
                   <div>
-                    {groupItems.map((item) => (
-                      <ChecklistRow
-                        key={item.id}
-                        item={item}
-                        coverPhotoUrl={gearItemsById.get(item.gearItemId)?.coverPhotoUrl ?? item.coverPhotoUrlSnapshot}
-                        kcal={gearItemsById.get(item.gearItemId)?.kcal}
-                        days={category === "alimentation" ? dayList : undefined}
-                        selectedDays={item.days}
-                        onToggleDay={(day) => handleDayToggle(item, day)}
-                        onQuantityChange={(quantity) => handleQuantityChange(item, quantity)}
-                        onToggleOutOfBag={() => handleToggleOutOfBag(item)}
-                        onRemove={() => handleRemove(item)}
-                      />
-                    ))}
+                    {groupItems.map((item) => {
+                      const capacityMl = capacityMlFor(item);
+                      return (
+                        <ChecklistRow
+                          key={item.id}
+                          item={item}
+                          coverPhotoUrl={gearItemsById.get(item.gearItemId)?.coverPhotoUrl ?? item.coverPhotoUrlSnapshot}
+                          kcal={gearItemsById.get(item.gearItemId)?.kcal}
+                          capacityMl={capacityMl}
+                          filledMl={capacityMl !== undefined ? filledMlFor(item, capacityMl) : undefined}
+                          days={category === "alimentation" ? dayList : undefined}
+                          selectedDays={item.days}
+                          onToggleDay={(day) => handleDayToggle(item, day)}
+                          onQuantityChange={(quantity) => handleQuantityChange(item, quantity)}
+                          onFilledMlChange={(filledMl) => handleFilledMlChange(item, filledMl)}
+                          onToggleOutOfBag={() => handleToggleOutOfBag(item)}
+                          onRemove={() => handleRemove(item)}
+                        />
+                      );
+                    })}
                   </div>
                 )}
               </div>

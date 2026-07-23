@@ -54,6 +54,8 @@ function projectItemFromDoc(id: string, data: Record<string, unknown>): ProjectI
     coverPhotoUrlSnapshot: (data.coverPhotoUrlSnapshot as string) ?? null,
     outOfBag: (data.outOfBag as boolean) ?? false,
     checked: (data.checked as boolean) ?? false,
+    capacityMlSnapshot: data.capacityMlSnapshot as number | undefined,
+    filledMl: data.filledMl as number | undefined,
   };
 }
 
@@ -113,6 +115,22 @@ export async function addProjectItem(
     coverPhotoUrlSnapshot: gearItem.coverPhotoUrl,
     outOfBag: false,
     checked: false,
+    ...(gearItem.category === "hydratation" && gearItem.capacityMl
+      ? { capacityMlSnapshot: gearItem.capacityMl, filledMl: gearItem.capacityMl * quantity }
+      : {}),
+  });
+}
+
+export async function setProjectItemFilledMl(
+  uid: string,
+  projectId: string,
+  itemId: string,
+  filledMl: number,
+  capacityMlSnapshot?: number
+): Promise<void> {
+  await updateDoc(doc(projectItemsCollection(uid, projectId), itemId), {
+    filledMl,
+    ...(capacityMlSnapshot !== undefined ? { capacityMlSnapshot } : {}),
   });
 }
 

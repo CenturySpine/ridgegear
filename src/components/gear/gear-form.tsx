@@ -16,6 +16,7 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { MlStepper } from "@/components/ui/MlStepper";
 
 export function GearForm({ existingItem }: { existingItem?: GearItem }) {
   const { user } = useAuth();
@@ -26,6 +27,7 @@ export function GearForm({ existingItem }: { existingItem?: GearItem }) {
   const [weightGrams, setWeightGrams] = useState(existingItem?.weightGrams?.toString() ?? "");
   const [kcal, setKcal] = useState(existingItem?.kcal?.toString() ?? "");
   const [netWeightGrams, setNetWeightGrams] = useState(existingItem?.netWeightGrams?.toString() ?? "");
+  const [capacityMl, setCapacityMl] = useState(existingItem?.capacityMl ?? 1000);
   const [brand, setBrand] = useState(existingItem?.brand ?? "");
   const [notes, setNotes] = useState(existingItem?.notes ?? "");
 
@@ -65,6 +67,7 @@ export function GearForm({ existingItem }: { existingItem?: GearItem }) {
         ...(category === "alimentation"
           ? { kcal: Number(kcal) || 0, netWeightGrams: Number(netWeightGrams) || 0 }
           : {}),
+        ...(category === "hydratation" ? { capacityMl: Number(capacityMl) || 0 } : {}),
       };
 
       const itemId = existingItem ? existingItem.id : await createGearItem(user.uid, input);
@@ -117,10 +120,22 @@ export function GearForm({ existingItem }: { existingItem?: GearItem }) {
           min={0}
           required
           suffix="g"
+          hint={category === "hydratation" ? "Poids de l'objet vide, sans eau." : undefined}
           value={weightGrams}
           onChange={(e) => setWeightGrams(e.target.value)}
         />
       </div>
+
+      {category === "hydratation" && (
+        <MlStepper
+          label="Contenance"
+          required
+          hint="Volume maximal que l'objet peut contenir."
+          value={capacityMl}
+          onChange={setCapacityMl}
+          min={0}
+        />
+      )}
 
       {category === "alimentation" && (
         <div className="grid grid-cols-2 gap-4">

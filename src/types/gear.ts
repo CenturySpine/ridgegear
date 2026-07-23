@@ -40,6 +40,7 @@ export type GearItem = {
   createdAt: number;
   kcal?: number;
   netWeightGrams?: number;
+  capacityMl?: number;
 };
 
 export type GearItemInput = {
@@ -50,4 +51,5 @@ export type GearItemInput = {
   notes: string;
   kcal?: number;
   netWeightGrams?: number;
+  capacityMl?: number;
 };

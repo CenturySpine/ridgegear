@@ -79,6 +79,7 @@ export default function GearPage() {
                         weightGrams={item.weightGrams}
                         category={item.category}
                         kcal={item.kcal}
+                        capacityMl={item.capacityMl}
                         photoUrl={item.coverPhotoUrl}
                       />
                     </Link>
