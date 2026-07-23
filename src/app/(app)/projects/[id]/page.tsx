@@ -46,7 +46,7 @@ export default function ProjectDetailPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-lg font-semibold text-[var(--text-primary)]">{project.name}</h1>
           <p className="text-sm text-[var(--text-tertiary)]">
