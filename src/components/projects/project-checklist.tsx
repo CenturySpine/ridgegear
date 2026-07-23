@@ -7,7 +7,6 @@ import {
   addProjectItem,
   listProjectItems,
   removeProjectItem,
-  setProjectItemChecked,
   setProjectItemDays,
   setProjectItemQuantity,
 } from "@/lib/projects/repository";
@@ -76,14 +75,14 @@ export function ProjectChecklist({ project, projectId }: { project: Project; pro
   const activeDay = viewDay ?? dayList[0]?.value ?? null;
 
   const carried = (i: ProjectItem) => {
-    const cat = gearItemsById.get(i.gearItemId)?.category;
-    if (activeDay && cat === "alimentation" && i.days.length > 0) {
+    const gearItem = gearItemsById.get(i.gearItemId);
+    if (activeDay && gearItem?.category === "alimentation" && i.days.length > 0) {
       const consumedUnits = Math.min(
         i.quantity,
         i.days.filter((d) => d < activeDay).length
       );
       const remainingUnits = i.quantity - consumedUnits;
-      const packagingWeight = Math.max(0, i.weightGramsSnapshot - (i.netWeightGramsSnapshot ?? 0));
+      const packagingWeight = Math.max(0, i.weightGramsSnapshot - (gearItem.netWeightGrams ?? 0));
       return consumedUnits * packagingWeight + remainingUnits * i.weightGramsSnapshot;
     }
     return i.weightGramsSnapshot * i.quantity;
@@ -91,10 +90,6 @@ export function ProjectChecklist({ project, projectId }: { project: Project; pro
 
   const totalWeight = useMemo(
     () => items.reduce((sum, i) => sum + carried(i), 0),
-    [items, activeDay, gearItemsById]
-  );
-  const packedWeight = useMemo(
-    () => items.filter((i) => i.checked).reduce((sum, i) => sum + carried(i), 0),
     [items, activeDay, gearItemsById]
   );
 
@@ -128,14 +123,6 @@ export function ProjectChecklist({ project, projectId }: { project: Project; pro
     await addProjectItem(user.uid, projectId, gearItem);
     setSelectedGearId("");
     await reload();
-  }
-
-  async function handleToggle(item: ProjectItem) {
-    if (!user) return;
-    await setProjectItemChecked(user.uid, projectId, item.id, !item.checked);
-    setItems((prev) =>
-      prev.map((i) => (i.id === item.id ? { ...i, checked: !i.checked } : i))
-    );
   }
 
   async function handleQuantityChange(item: ProjectItem, quantity: number) {
@@ -174,13 +161,12 @@ export function ProjectChecklist({ project, projectId }: { project: Project; pro
           <WeightStat
             label={
               activeDay
-                ? `Poids du sac — ${dayList.find((d) => d.value === activeDay)?.label ?? ""} (coché)`
-                : "Poids du sac (coché)"
+                ? `Poids total prévu — ${dayList.find((d) => d.value === activeDay)?.label ?? ""}`
+                : "Poids total prévu"
             }
-            grams={packedWeight}
+            grams={totalWeight}
             size="lg"
           />
-          <WeightStat label="Poids total prévu" grams={totalWeight} size="md" />
         </div>
         {dayList.length > 1 && (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -257,7 +243,6 @@ export function ProjectChecklist({ project, projectId }: { project: Project; pro
                         days={category === "alimentation" ? dayList : undefined}
                         selectedDays={item.days}
                         onToggleDay={(day) => handleDayToggle(item, day)}
-                        onToggle={() => handleToggle(item)}
                         onQuantityChange={(quantity) => handleQuantityChange(item, quantity)}
                         onRemove={() => handleRemove(item)}
                       />

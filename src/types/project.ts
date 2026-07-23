@@ -23,11 +23,9 @@ export type ProjectInput = {
 export type ProjectItem = {
   id: string;
   gearItemId: string;
-  checked: boolean;
   quantity: number;
   nameSnapshot: string;
   weightGramsSnapshot: number;
-  netWeightGramsSnapshot: number | null;
   days: string[]; // ISO dates, one entry per unit consumed that day, length <= quantity
   coverPhotoUrlSnapshot: string | null;
 };

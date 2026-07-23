@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Checkbox } from "./Checkbox";
 import type { ProjectItem } from "@/types/project";
 import { formatWeight } from "@/lib/format";
 
@@ -10,7 +9,6 @@ export interface ChecklistRowProps {
   days?: { value: string; label: string; title: string }[];
   selectedDays?: string[];
   onToggleDay?: (day: string) => void;
-  onToggle: () => void;
   onQuantityChange: (quantity: number) => void;
   onRemove: () => void;
 }
@@ -22,7 +20,6 @@ export function ChecklistRow({
   days,
   selectedDays = [],
   onToggleDay,
-  onToggle,
   onQuantityChange,
   onRemove,
 }: ChecklistRowProps) {
@@ -38,20 +35,13 @@ export function ChecklistRow({
   return (
     <div className="flex flex-col gap-2 border-b border-[var(--border-default)] py-3">
       <div className="flex items-baseline justify-between gap-2">
-        <p
-          className={`text-sm font-semibold ${
-            item.checked ? "text-[var(--text-tertiary)] line-through" : "text-[var(--text-primary)]"
-          }`}
-        >
-          {item.nameSnapshot}
-        </p>
+        <p className="text-sm font-semibold text-[var(--text-primary)]">{item.nameSnapshot}</p>
         <p className="shrink-0 font-mono text-xs text-[var(--text-tertiary)]">
           {item.weightGramsSnapshot} g / unité
           {weightPerKcal !== null && ` · ${weightPerKcal.toFixed(2)} g/kcal`}
         </p>
       </div>
       <div className="flex items-center gap-3">
-        <Checkbox checked={item.checked} onChange={onToggle} />
         {photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img

@@ -43,11 +43,9 @@ function projectItemFromDoc(id: string, data: Record<string, unknown>): ProjectI
   return {
     id,
     gearItemId: (data.gearItemId as string) ?? "",
-    checked: Boolean(data.checked),
     quantity: (data.quantity as number) ?? 1,
     nameSnapshot: (data.nameSnapshot as string) ?? "",
     weightGramsSnapshot: (data.weightGramsSnapshot as number) ?? 0,
-    netWeightGramsSnapshot: (data.netWeightGramsSnapshot as number) ?? null,
     days: Array.isArray(data.days)
       ? (data.days as string[])
       : data.day
@@ -106,23 +104,12 @@ export async function addProjectItem(
 ): Promise<void> {
   await addDoc(projectItemsCollection(uid, projectId), {
     gearItemId: gearItem.id,
-    checked: false,
     quantity,
     nameSnapshot: gearItem.name,
     weightGramsSnapshot: gearItem.weightGrams,
-    netWeightGramsSnapshot: gearItem.netWeightGrams ?? null,
     days: [],
     coverPhotoUrlSnapshot: gearItem.coverPhotoUrl,
   });
-}
-
-export async function setProjectItemChecked(
-  uid: string,
-  projectId: string,
-  itemId: string,
-  checked: boolean
-): Promise<void> {
-  await updateDoc(doc(projectItemsCollection(uid, projectId), itemId), { checked });
 }
 
 export async function setProjectItemQuantity(
