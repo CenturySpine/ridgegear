@@ -23,5 +23,5 @@ export default function ProjectPackingPage() {
   if (loading) return <p className="text-sm text-[var(--text-tertiary)]">Chargement...</p>;
   if (!project) return <p className="text-sm text-[var(--text-tertiary)]">Projet introuvable.</p>;
 
-  return <PackingChecklist project={project} projectId={project.id} />;
+  return <PackingChecklist key={project.id} project={project} projectId={project.id} />;
 }

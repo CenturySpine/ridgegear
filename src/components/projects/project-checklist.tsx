@@ -20,6 +20,7 @@ import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
+import { usePersistentCollapse } from "@/lib/hooks/use-persistent-collapse";
 
 export function ProjectChecklist({
   project,
@@ -35,7 +36,7 @@ export function ProjectChecklist({
   const [gearItems, setGearItems] = useState<GearItem[]>([]);
   const [selectedGearId, setSelectedGearId] = useState("");
   const [loading, setLoading] = useState(true);
-  const [collapsedCategories, setCollapsedCategories] = useState<Set<GearCategory>>(new Set());
+  const { isCollapsed, toggle: toggleCategory } = usePersistentCollapse(`ridgegear:collapsed:project:${projectId}`);
   const [viewDay, setViewDay] = useState<string | null>(null);
 
   async function reload() {
@@ -121,15 +122,6 @@ export function ProjectChecklist({
       items: byCategory.get(c.value) ?? [],
     })).filter((g) => g.items.length > 0);
   }, [items, gearItemsById]);
-
-  function toggleCategory(category: GearCategory) {
-    setCollapsedCategories((prev) => {
-      const next = new Set(prev);
-      if (next.has(category)) next.delete(category);
-      else next.add(category);
-      return next;
-    });
-  }
 
   async function handleAdd() {
     if (!user || !selectedGearId) return;
@@ -240,7 +232,7 @@ export function ProjectChecklist({
       ) : (
         <div className="flex flex-col gap-3">
           {groups.map(({ category, items: groupItems }) => {
-            const collapsed = collapsedCategories.has(category);
+            const collapsed = isCollapsed(category);
             const totalWeight = groupItems.reduce(
               (sum, i) => sum + (i.outOfBag ? 0 : i.weightGramsSnapshot * i.quantity),
               0

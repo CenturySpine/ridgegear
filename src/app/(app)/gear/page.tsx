@@ -10,12 +10,13 @@ import { Icon } from "@/components/ui/Icon";
 import { GearCard } from "@/components/ui/GearCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CategoryGroupHeader } from "@/components/ui/CategoryGroupHeader";
+import { usePersistentCollapse } from "@/lib/hooks/use-persistent-collapse";
 
 export default function GearPage() {
   const { user } = useAuth();
   const [items, setItems] = useState<GearItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [collapsedCategories, setCollapsedCategories] = useState<Set<GearCategory>>(new Set());
+  const { isCollapsed, toggle: toggleCategory } = usePersistentCollapse("ridgegear:collapsed:gear");
 
   useEffect(() => {
     if (!user) return;
@@ -36,15 +37,6 @@ export default function GearPage() {
       items: byCategory.get(c.value) ?? [],
     })).filter((g) => g.items.length > 0);
   }, [items]);
-
-  function toggleCategory(category: GearCategory) {
-    setCollapsedCategories((prev) => {
-      const next = new Set(prev);
-      if (next.has(category)) next.delete(category);
-      else next.add(category);
-      return next;
-    });
-  }
 
   return (
     <div>
@@ -67,7 +59,7 @@ export default function GearPage() {
 
       <div className="mt-6 flex flex-col gap-3">
         {groups.map(({ category, items: groupItems }) => {
-          const collapsed = collapsedCategories.has(category);
+          const collapsed = isCollapsed(category);
           const totalWeight = groupItems.reduce((sum, i) => sum + i.weightGrams, 0);
           return (
             <div key={category}>

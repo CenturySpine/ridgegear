@@ -10,6 +10,7 @@ import { GEAR_CATEGORIES, type GearCategory, type GearItem } from "@/types/gear"
 import type { Project, ProjectItem } from "@/types/project";
 import { CategoryGroupHeader } from "@/components/ui/CategoryGroupHeader";
 import { Icon } from "@/components/ui/Icon";
+import { usePersistentCollapse } from "@/lib/hooks/use-persistent-collapse";
 
 const COMPACT_BREAKPOINT = 560;
 
@@ -57,7 +58,7 @@ export function PackingChecklist({ project, projectId }: { project: Project; pro
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<StatusFilter>("all");
   const [cats, setCats] = useState<Set<GearCategory>>(() => new Set());
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const { isCollapsed, toggle: toggleCollapse } = usePersistentCollapse(`ridgegear:collapsed:packing:${projectId}`);
 
   useEffect(() => {
     if (!user) return;
@@ -88,10 +89,6 @@ export function PackingChecklist({ project, projectId }: { project: Project; pro
       else next.add(value);
       return next;
     });
-  }
-
-  function toggleCollapse(key: string) {
-    setCollapsed((prev) => ({ ...prev, [key]: !prev[key] }));
   }
 
   async function handleToggle(item: ProjectItem) {
@@ -213,10 +210,10 @@ export function PackingChecklist({ project, projectId }: { project: Project; pro
                       <CategoryGroupHeader
                         category={cat.value}
                         count={rows.length}
-                        collapsed={!!collapsed[key]}
+                        collapsed={isCollapsed(key)}
                         onToggle={() => toggleCollapse(key)}
                       />
-                      {!collapsed[key] && (
+                      {!isCollapsed(key) && (
                         <div>
                           {rows.map((item) => (
                             <PackingRow key={item.id} item={item} onToggle={() => handleToggle(item)} />

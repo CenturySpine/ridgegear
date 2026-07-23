@@ -79,7 +79,7 @@ export default function ProjectDetailPage() {
         </div>
       </div>
 
-      <ProjectChecklist project={project} projectId={project.id} onItemCountChange={setItemCount} />
+      <ProjectChecklist key={project.id} project={project} projectId={project.id} onItemCountChange={setItemCount} />
     </div>
   );
 }
