@@ -1,20 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { getProject } from "@/lib/projects/repository";
 import { ProjectForm } from "@/components/projects/project-form";
 import { ProjectChecklist } from "@/components/projects/project-checklist";
 import type { Project } from "@/types/project";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 
 export default function ProjectDetailPage() {
   const { user } = useAuth();
+  const router = useRouter();
   const params = useParams<{ id: string }>();
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [itemCount, setItemCount] = useState(0);
 
   useEffect(() => {
     if (!user) return;
@@ -62,12 +65,21 @@ export default function ProjectDetailPage() {
             </a>
           )}
         </div>
-        <Button variant="secondary" onClick={() => setEditing(true)}>
-          Modifier
-        </Button>
+        <div className="flex shrink-0 gap-2.5">
+          <Button variant="secondary" icon={<Icon name="pencil-simple" size={16} />} onClick={() => setEditing(true)}>
+            Modifier
+          </Button>
+          <Button
+            icon={<Icon name="check-square" weight="fill" size={16} />}
+            disabled={itemCount === 0}
+            onClick={() => router.push(`/projects/${project.id}/packing`)}
+          >
+            Faire mon sac&nbsp;!
+          </Button>
+        </div>
       </div>
 
-      <ProjectChecklist project={project} projectId={project.id} />
+      <ProjectChecklist project={project} projectId={project.id} onItemCountChange={setItemCount} />
     </div>
   );
 }

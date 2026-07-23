@@ -21,7 +21,15 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 
-export function ProjectChecklist({ project, projectId }: { project: Project; projectId: string }) {
+export function ProjectChecklist({
+  project,
+  projectId,
+  onItemCountChange,
+}: {
+  project: Project;
+  projectId: string;
+  onItemCountChange?: (count: number) => void;
+}) {
   const { user } = useAuth();
   const [items, setItems] = useState<ProjectItem[]>([]);
   const [gearItems, setGearItems] = useState<GearItem[]>([]);
@@ -45,6 +53,11 @@ export function ProjectChecklist({ project, projectId }: { project: Project; pro
     reload().finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, projectId]);
+
+  useEffect(() => {
+    onItemCountChange?.(items.length);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items.length]);
 
   const availableGearItems = useMemo(() => {
     const addedIds = new Set(items.map((i) => i.gearItemId));

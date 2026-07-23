@@ -10,7 +10,7 @@ const CATEGORY_LABEL: Record<GearCategory, string> = Object.fromEntries(
 export interface CategoryGroupHeaderProps {
   category: GearCategory;
   count: number;
-  totalWeightGrams: number;
+  totalWeightGrams?: number;
   collapsed: boolean;
   onToggle: () => void;
 }
@@ -40,7 +40,9 @@ export function CategoryGroupHeader({
         </span>
       </span>
       <span className="flex items-center gap-2">
-        <span className="font-mono text-sm text-[var(--ink-700)]">{formatWeight(totalWeightGrams)}</span>
+        {totalWeightGrams !== undefined && (
+          <span className="font-mono text-sm text-[var(--ink-700)]">{formatWeight(totalWeightGrams)}</span>
+        )}
         <Icon name={collapsed ? "caret-down" : "caret-up"} size={16} color="var(--ink-700)" />
       </span>
     </button>

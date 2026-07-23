@@ -53,6 +53,7 @@ function projectItemFromDoc(id: string, data: Record<string, unknown>): ProjectI
         : [],
     coverPhotoUrlSnapshot: (data.coverPhotoUrlSnapshot as string) ?? null,
     outOfBag: (data.outOfBag as boolean) ?? false,
+    checked: (data.checked as boolean) ?? false,
   };
 }
 
@@ -111,6 +112,7 @@ export async function addProjectItem(
     days: [],
     coverPhotoUrlSnapshot: gearItem.coverPhotoUrl,
     outOfBag: false,
+    checked: false,
   });
 }
 
@@ -130,6 +132,15 @@ export async function setProjectItemOutOfBag(
   outOfBag: boolean
 ): Promise<void> {
   await updateDoc(doc(projectItemsCollection(uid, projectId), itemId), { outOfBag });
+}
+
+export async function setProjectItemChecked(
+  uid: string,
+  projectId: string,
+  itemId: string,
+  checked: boolean
+): Promise<void> {
+  await updateDoc(doc(projectItemsCollection(uid, projectId), itemId), { checked });
 }
 
 export async function setProjectItemDays(
