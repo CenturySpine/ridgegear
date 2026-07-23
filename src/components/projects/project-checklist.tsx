@@ -8,10 +8,11 @@ import {
   listProjectItems,
   removeProjectItem,
   setProjectItemChecked,
+  setProjectItemDays,
   setProjectItemQuantity,
 } from "@/lib/projects/repository";
 import { GEAR_CATEGORIES, type GearCategory, type GearItem } from "@/types/gear";
-import type { ProjectItem } from "@/types/project";
+import type { Project, ProjectItem } from "@/types/project";
 import { WeightStat } from "@/components/ui/WeightStat";
 import { ChecklistRow } from "@/components/ui/ChecklistRow";
 import { CategoryGroupHeader } from "@/components/ui/CategoryGroupHeader";
@@ -20,13 +21,14 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 
-export function ProjectChecklist({ projectId }: { projectId: string }) {
+export function ProjectChecklist({ project, projectId }: { project: Project; projectId: string }) {
   const { user } = useAuth();
   const [items, setItems] = useState<ProjectItem[]>([]);
   const [gearItems, setGearItems] = useState<GearItem[]>([]);
   const [selectedGearId, setSelectedGearId] = useState("");
   const [loading, setLoading] = useState(true);
   const [collapsedCategories, setCollapsedCategories] = useState<Set<GearCategory>>(new Set());
+  const [viewDay, setViewDay] = useState<string | null>(null);
 
   async function reload() {
     if (!user) return;
@@ -54,16 +56,46 @@ export function ProjectChecklist({ projectId }: { projectId: string }) {
     [gearItems]
   );
 
+  const dayList = useMemo(() => {
+    if (!project.date) return [];
+    const start = new Date(project.date + "T00:00:00");
+    const end = project.endDate ? new Date(project.endDate + "T00:00:00") : start;
+    if (isNaN(+start) || isNaN(+end) || end < start) return [];
+    const out: { value: string; label: string; title: string }[] = [];
+    for (let d = new Date(start), i = 1; d <= end && i <= 60; d.setDate(d.getDate() + 1), i++) {
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      out.push({
+        value: iso,
+        label: `J${i}`,
+        title: `Jour ${i} — ${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}`,
+      });
+    }
+    return out;
+  }, [project.date, project.endDate]);
+
+  const activeDay = viewDay ?? dayList[0]?.value ?? null;
+
+  const carried = (i: ProjectItem) => {
+    const cat = gearItemsById.get(i.gearItemId)?.category;
+    if (activeDay && cat === "alimentation" && i.days.length > 0) {
+      const consumedUnits = Math.min(
+        i.quantity,
+        i.days.filter((d) => d < activeDay).length
+      );
+      const remainingUnits = i.quantity - consumedUnits;
+      const packagingWeight = Math.max(0, i.weightGramsSnapshot - (i.netWeightGramsSnapshot ?? 0));
+      return consumedUnits * packagingWeight + remainingUnits * i.weightGramsSnapshot;
+    }
+    return i.weightGramsSnapshot * i.quantity;
+  };
+
   const totalWeight = useMemo(
-    () => items.reduce((sum, i) => sum + i.weightGramsSnapshot * i.quantity, 0),
-    [items]
+    () => items.reduce((sum, i) => sum + carried(i), 0),
+    [items, activeDay, gearItemsById]
   );
   const packedWeight = useMemo(
-    () =>
-      items
-        .filter((i) => i.checked)
-        .reduce((sum, i) => sum + i.weightGramsSnapshot * i.quantity, 0),
-    [items]
+    () => items.filter((i) => i.checked).reduce((sum, i) => sum + carried(i), 0),
+    [items, activeDay, gearItemsById]
   );
 
   const groups = useMemo(() => {
@@ -109,7 +141,13 @@ export function ProjectChecklist({ projectId }: { projectId: string }) {
   async function handleQuantityChange(item: ProjectItem, quantity: number) {
     if (!user || quantity < 1) return;
     await setProjectItemQuantity(user.uid, projectId, item.id, quantity);
-    setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, quantity } : i)));
+    if (item.days.length > quantity) {
+      const days = item.days.slice(0, quantity);
+      await setProjectItemDays(user.uid, projectId, item.id, days);
+      setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, quantity, days } : i)));
+    } else {
+      setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, quantity } : i)));
+    }
   }
 
   async function handleRemove(item: ProjectItem) {
@@ -118,15 +156,55 @@ export function ProjectChecklist({ projectId }: { projectId: string }) {
     await reload();
   }
 
+  async function handleDayToggle(item: ProjectItem, day: string) {
+    if (!user) return;
+    const has = item.days.includes(day);
+    if (!has && item.days.length >= item.quantity) return;
+    const days = has ? item.days.filter((d) => d !== day) : [...item.days, day];
+    await setProjectItemDays(user.uid, projectId, item.id, days);
+    setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, days } : i)));
+  }
+
   if (loading) return <p className="text-sm text-[var(--text-tertiary)]">Chargement...</p>;
 
   return (
     <div>
-      <div className="sticky top-0 z-10 -mx-6 mb-4 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-6 py-3">
+      <div className="sticky top-0 z-10 -mx-6 mb-4 flex flex-col gap-3 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-6 py-3">
         <div className="flex items-baseline gap-8">
-          <WeightStat label="Poids du sac (coché)" grams={packedWeight} size="lg" />
+          <WeightStat
+            label={
+              activeDay
+                ? `Poids du sac — ${dayList.find((d) => d.value === activeDay)?.label ?? ""} (coché)`
+                : "Poids du sac (coché)"
+            }
+            grams={packedWeight}
+            size="lg"
+          />
           <WeightStat label="Poids total prévu" grams={totalWeight} size="md" />
         </div>
+        {dayList.length > 1 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-0.5 text-xs text-[var(--text-tertiary)]">Jour affiché</span>
+            {dayList.map((d) => {
+              const active = activeDay === d.value;
+              return (
+                <button
+                  key={d.value}
+                  type="button"
+                  title={d.title}
+                  onClick={() => setViewDay(d.value)}
+                  className={`cursor-pointer rounded-sm border px-2 py-1.5 font-mono text-xs leading-none ${
+                    active
+                      ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
+                      : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  {d.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <div className="mb-6 flex gap-2">
@@ -176,6 +254,9 @@ export function ProjectChecklist({ projectId }: { projectId: string }) {
                         item={item}
                         coverPhotoUrl={gearItemsById.get(item.gearItemId)?.coverPhotoUrl ?? item.coverPhotoUrlSnapshot}
                         kcal={gearItemsById.get(item.gearItemId)?.kcal}
+                        days={category === "alimentation" ? dayList : undefined}
+                        selectedDays={item.days}
+                        onToggleDay={(day) => handleDayToggle(item, day)}
                         onToggle={() => handleToggle(item)}
                         onQuantityChange={(quantity) => handleQuantityChange(item, quantity)}
                         onRemove={() => handleRemove(item)}

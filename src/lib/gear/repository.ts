@@ -31,6 +31,7 @@ function fromDoc(id: string, data: Record<string, unknown>): GearItem {
     coverPhotoUrl: (data.coverPhotoUrl as string) ?? null,
     createdAt: createdAt ? createdAt.toMillis() : Date.now(),
     kcal: data.kcal as number | undefined,
+    netWeightGrams: data.netWeightGrams as number | undefined,
   };
 }
 

@@ -47,7 +47,8 @@ export default function ProjectDetailPage() {
         <div>
           <h1 className="text-lg font-semibold text-[var(--text-primary)]">{project.name}</h1>
           <p className="text-sm text-[var(--text-tertiary)]">
-            {project.date} — {project.location}
+            {project.date}
+            {project.endDate && project.endDate !== project.date && ` – ${project.endDate}`} — {project.location}
             {project.backpackNameSnapshot && ` — ${project.backpackNameSnapshot}`}
           </p>
           {project.planerzTripId && (
@@ -66,7 +67,7 @@ export default function ProjectDetailPage() {
         </Button>
       </div>
 
-      <ProjectChecklist projectId={project.id} />
+      <ProjectChecklist project={project} projectId={project.id} />
     </div>
   );
 }

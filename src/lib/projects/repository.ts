@@ -30,6 +30,7 @@ function projectFromDoc(id: string, data: Record<string, unknown>): Project {
     id,
     name: (data.name as string) ?? "",
     date: (data.date as string) ?? "",
+    endDate: (data.endDate as string) ?? "",
     location: (data.location as string) ?? "",
     backpackItemId: (data.backpackItemId as string) ?? null,
     backpackNameSnapshot: (data.backpackNameSnapshot as string) ?? null,
@@ -46,6 +47,12 @@ function projectItemFromDoc(id: string, data: Record<string, unknown>): ProjectI
     quantity: (data.quantity as number) ?? 1,
     nameSnapshot: (data.nameSnapshot as string) ?? "",
     weightGramsSnapshot: (data.weightGramsSnapshot as number) ?? 0,
+    netWeightGramsSnapshot: (data.netWeightGramsSnapshot as number) ?? null,
+    days: Array.isArray(data.days)
+      ? (data.days as string[])
+      : data.day
+        ? [data.day as string]
+        : [],
     coverPhotoUrlSnapshot: (data.coverPhotoUrlSnapshot as string) ?? null,
   };
 }
@@ -103,6 +110,8 @@ export async function addProjectItem(
     quantity,
     nameSnapshot: gearItem.name,
     weightGramsSnapshot: gearItem.weightGrams,
+    netWeightGramsSnapshot: gearItem.netWeightGrams ?? null,
+    days: [],
     coverPhotoUrlSnapshot: gearItem.coverPhotoUrl,
   });
 }
@@ -123,6 +132,15 @@ export async function setProjectItemQuantity(
   quantity: number
 ): Promise<void> {
   await updateDoc(doc(projectItemsCollection(uid, projectId), itemId), { quantity });
+}
+
+export async function setProjectItemDays(
+  uid: string,
+  projectId: string,
+  itemId: string,
+  days: string[]
+): Promise<void> {
+  await updateDoc(doc(projectItemsCollection(uid, projectId), itemId), { days });
 }
 
 export async function removeProjectItem(

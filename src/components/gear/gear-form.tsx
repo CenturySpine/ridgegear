@@ -25,6 +25,7 @@ export function GearForm({ existingItem }: { existingItem?: GearItem }) {
   const [category, setCategory] = useState<GearCategory>(existingItem?.category ?? "divers");
   const [weightGrams, setWeightGrams] = useState(existingItem?.weightGrams?.toString() ?? "");
   const [kcal, setKcal] = useState(existingItem?.kcal?.toString() ?? "");
+  const [netWeightGrams, setNetWeightGrams] = useState(existingItem?.netWeightGrams?.toString() ?? "");
   const [brand, setBrand] = useState(existingItem?.brand ?? "");
   const [notes, setNotes] = useState(existingItem?.notes ?? "");
 
@@ -61,7 +62,9 @@ export function GearForm({ existingItem }: { existingItem?: GearItem }) {
         weightGrams: Number(weightGrams) || 0,
         brand,
         notes,
-        ...(category === "alimentation" ? { kcal: Number(kcal) || 0 } : {}),
+        ...(category === "alimentation"
+          ? { kcal: Number(kcal) || 0, netWeightGrams: Number(netWeightGrams) || 0 }
+          : {}),
       };
 
       const itemId = existingItem ? existingItem.id : await createGearItem(user.uid, input);
@@ -120,21 +123,35 @@ export function GearForm({ existingItem }: { existingItem?: GearItem }) {
       </div>
 
       {category === "alimentation" && (
-        <div className="space-y-1">
-          <Input
-            id="kcal"
-            label="Apport calorique"
-            type="number"
-            min={0}
-            suffix="kcal"
-            value={kcal}
-            onChange={(e) => setKcal(e.target.value)}
-          />
-          {Number(weightGrams) > 0 && Number(kcal) > 0 && (
-            <p className="text-xs text-[var(--text-tertiary)]">
-              Rapport poids/calorie : {(Number(weightGrams) / Number(kcal)).toFixed(2)} g/kcal
-            </p>
-          )}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-1">
+            <Input
+              id="netWeightGrams"
+              label="Poids net"
+              type="number"
+              min={0}
+              suffix="g"
+              hint="Contenu hors emballage."
+              value={netWeightGrams}
+              onChange={(e) => setNetWeightGrams(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1">
+            <Input
+              id="kcal"
+              label="Apport calorique"
+              type="number"
+              min={0}
+              suffix="kcal"
+              value={kcal}
+              onChange={(e) => setKcal(e.target.value)}
+            />
+            {Number(weightGrams) > 0 && Number(kcal) > 0 && (
+              <p className="text-xs text-[var(--text-tertiary)]">
+                Rapport poids/calorie : {(Number(weightGrams) / Number(kcal)).toFixed(2)} g/kcal
+              </p>
+            )}
+          </div>
         </div>
       )}
 

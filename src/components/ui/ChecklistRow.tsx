@@ -7,12 +7,25 @@ export interface ChecklistRowProps {
   item: ProjectItem;
   coverPhotoUrl?: string | null;
   kcal?: number;
+  days?: { value: string; label: string; title: string }[];
+  selectedDays?: string[];
+  onToggleDay?: (day: string) => void;
   onToggle: () => void;
   onQuantityChange: (quantity: number) => void;
   onRemove: () => void;
 }
 
-export function ChecklistRow({ item, coverPhotoUrl, kcal, onToggle, onQuantityChange, onRemove }: ChecklistRowProps) {
+export function ChecklistRow({
+  item,
+  coverPhotoUrl,
+  kcal,
+  days,
+  selectedDays = [],
+  onToggleDay,
+  onToggle,
+  onQuantityChange,
+  onRemove,
+}: ChecklistRowProps) {
   const weight = item.weightGramsSnapshot * item.quantity;
   const [quantityInput, setQuantityInput] = useState(String(item.quantity));
   const photoUrl = coverPhotoUrl !== undefined ? coverPhotoUrl : item.coverPhotoUrlSnapshot;
@@ -101,6 +114,34 @@ export function ChecklistRow({ item, coverPhotoUrl, kcal, onToggle, onQuantityCh
           </button>
         </div>
       </div>
+      {days && days.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-0.5 text-xs text-[var(--text-tertiary)]">Jour de conso.</span>
+          {days.map((d) => {
+            const active = selectedDays.includes(d.value);
+            const atCapacity = !active && selectedDays.length >= item.quantity;
+            return (
+              <button
+                key={d.value}
+                type="button"
+                title={d.title}
+                aria-pressed={active}
+                disabled={atCapacity}
+                onClick={() => onToggleDay?.(d.value)}
+                className={`rounded-sm border px-2 py-1.5 font-mono text-xs leading-none ${
+                  active
+                    ? "cursor-pointer border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white"
+                    : atCapacity
+                      ? "cursor-not-allowed border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] opacity-40"
+                      : "cursor-pointer border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                }`}
+              >
+                {d.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
