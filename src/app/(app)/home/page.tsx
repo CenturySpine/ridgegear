@@ -27,12 +27,9 @@ export default function HomePage() {
         </span>
         <h1 className="text-3xl leading-tight font-extrabold tracking-[var(--tracking-tight)]">
           Pense ton sac avant de le porter.
-          <br />
-          Liste. Optimisé. Planifie.
         </h1>
         <p className="max-w-md text-base leading-relaxed text-[var(--cream-100)]">
-          Ton matériel d&apos;un côté, tes sorties de l&apos;autre. Compose le sac idéal pour chaque
-          aventure et surveille son poids en temps réel.
+          Liste. Optimise. Planifie.
         </p>
       </div>
 
