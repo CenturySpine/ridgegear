@@ -26,9 +26,9 @@ export default function HomePage() {
           Ridgegear
         </span>
         <h1 className="text-3xl leading-tight font-extrabold tracking-[var(--tracking-tight)]">
-          Pèse chaque gramme.
+          Pense ton sac avant de le porter.
           <br />
-          Pars plus léger.
+          Liste. Optimisé. Planifie.
         </h1>
         <p className="max-w-md text-base leading-relaxed text-[var(--cream-100)]">
           Ton matériel d&apos;un côté, tes sorties de l&apos;autre. Compose le sac idéal pour chaque
