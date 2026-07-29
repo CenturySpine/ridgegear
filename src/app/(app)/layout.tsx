@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { NavBar } from "@/components/ui/NavBar";
 
 const NAV_ITEMS = [
-  { href: "/home", label: "Accueil", icon: "house" },
+  { href: "/home", label: "Accueil", icon: "tent" },
   { href: "/gear", label: "Matériel", icon: "backpack" },
   { href: "/projects", label: "Projets", icon: "map-trifold" },
 ];
