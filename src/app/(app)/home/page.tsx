@@ -57,7 +57,7 @@ export default function HomePage() {
       </div>
 
       <a
-        href="https://planerz.centuryspine.org/about"
+        href="https://centuryspine.org"
         target="_blank"
         rel="noopener noreferrer"
         className="mt-6 block text-center text-sm text-[var(--text-tertiary)] underline"

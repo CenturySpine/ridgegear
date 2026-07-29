@@ -138,7 +138,7 @@ export default function LoginPage() {
         </button>
 
         <a
-          href="https://planerz.centuryspine.org/about"
+          href="https://centuryspine.org"
           target="_blank"
           rel="noopener noreferrer"
           className="block w-full text-center text-sm text-[var(--text-tertiary)] underline"
