@@ -1,14 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginPageContent />
+    </Suspense>
+  );
+}
+
+function LoginPageContent() {
   const { user, loading, signIn, signUp, signInWithGoogle } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get("redirect") || "/home";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -17,9 +27,9 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!loading && user) {
-      router.replace("/home");
+      router.replace(redirectTo);
     }
-  }, [loading, user, router]);
+  }, [loading, user, router, redirectTo]);
 
   if (!loading && user) {
     return null;
@@ -35,7 +45,7 @@ export default function LoginPage() {
       } else {
         await signUp(email, password);
       }
-      router.replace("/home");
+      router.replace(redirectTo);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Une erreur est survenue");
     } finally {
@@ -47,7 +57,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await signInWithGoogle();
-      router.replace("/home");
+      router.replace(redirectTo);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Une erreur est survenue");
     }

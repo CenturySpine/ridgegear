@@ -5,5 +5,11 @@ service cloud.firestore {
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+
+    // Ridgegear as an OAuth provider — Admin SDK only, mirrors the pattern
+    // used by Planerz's own OAuth provider implementation.
+    match /oauthClients/{clientId} { allow read, write: if false; }
+    match /oauthAuthorizationCodes/{code} { allow read, write: if false; }
+    match /oauthAccessTokens/{tokenId} { allow read, write: if false; }
   }
 }
