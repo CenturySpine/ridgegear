@@ -91,6 +91,11 @@ export function ProjectChecklist({
 
   const activeDay = viewDay ?? dayList[0]?.value ?? null;
 
+  // Guards against stale day assignments left over from before the project's dates were
+  // last edited: such days no longer appear in dayList, but are still lexicographically
+  // "before" activeDay, which would otherwise make carried() treat them as already eaten.
+  const validDayValues = useMemo(() => new Set(dayList.map((d) => d.value)), [dayList]);
+
   // Falls back to the gear item's contenance for project items added before this feature existed
   // (their capacityMlSnapshot was never persisted).
   function capacityMlFor(i: ProjectItem): number | undefined {
@@ -105,21 +110,30 @@ export function ProjectChecklist({
     return capacityMl !== undefined ? capacityMl * i.quantity : 0;
   }
 
+  // Uses the gear item's current weight so edits made in Matériel (e.g. correcting a wrong
+  // empty weight) are reflected here, falling back to the frozen snapshot only when the gear
+  // item was deleted from the inventory.
+  function weightGramsFor(i: ProjectItem): number {
+    const gearItem = gearItemsById.get(i.gearItemId);
+    return gearItem?.weightGrams ?? i.weightGramsSnapshot;
+  }
+
   const carried = (i: ProjectItem) => {
     if (i.outOfBag) return 0;
     const gearItem = gearItemsById.get(i.gearItemId);
     const capacityMl = capacityMlFor(i);
     const waterGrams = includeWater && capacityMl !== undefined ? filledMlFor(i, capacityMl) : 0;
+    const unitWeight = weightGramsFor(i);
     if (activeDay && gearItem?.category === "alimentation" && i.days.length > 0) {
       const consumedUnits = Math.min(
         i.quantity,
-        i.days.filter((d) => d < activeDay).length
+        i.days.filter((d) => validDayValues.has(d) && d < activeDay).length
       );
       const remainingUnits = i.quantity - consumedUnits;
-      const packagingWeight = Math.max(0, i.weightGramsSnapshot - (gearItem.netWeightGrams ?? 0));
-      return consumedUnits * packagingWeight + remainingUnits * i.weightGramsSnapshot;
+      const packagingWeight = Math.max(0, unitWeight - (gearItem.netWeightGrams ?? 0));
+      return consumedUnits * packagingWeight + remainingUnits * unitWeight;
     }
-    return i.weightGramsSnapshot * i.quantity + waterGrams;
+    return unitWeight * i.quantity + waterGrams;
   };
 
   const hasWaterItems = useMemo(
@@ -143,8 +157,9 @@ export function ProjectChecklist({
       if (gearItem?.category !== "alimentation") continue;
       const unitsForDay = i.days.filter((d) => d === activeDay).length;
       if (unitsForDay === 0) continue;
-      grossWeight += unitsForDay * i.weightGramsSnapshot;
-      netWeight += unitsForDay * (gearItem.netWeightGrams ?? i.weightGramsSnapshot);
+      const unitWeight = weightGramsFor(i);
+      grossWeight += unitsForDay * unitWeight;
+      netWeight += unitsForDay * (gearItem.netWeightGrams ?? unitWeight);
     }
     return { grossWeight, netWeight };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -333,6 +348,8 @@ export function ProjectChecklist({
                         <ChecklistRow
                           key={item.id}
                           item={item}
+                          weightGrams={carried(item)}
+                          unitWeightGrams={weightGramsFor(item)}
                           coverPhotoUrl={gearItemsById.get(item.gearItemId)?.coverPhotoUrl ?? item.coverPhotoUrlSnapshot}
                           kcal={gearItemsById.get(item.gearItemId)?.kcal}
                           capacityMl={capacityMl}

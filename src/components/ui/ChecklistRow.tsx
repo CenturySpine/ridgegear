@@ -5,6 +5,8 @@ import { MlStepper } from "@/components/ui/MlStepper";
 
 export interface ChecklistRowProps {
   item: ProjectItem;
+  weightGrams: number;
+  unitWeightGrams: number; // live weight of one unit — falls back to weightGramsSnapshot when the gear item was deleted
   coverPhotoUrl?: string | null;
   kcal?: number;
   capacityMl?: number; // per-unit capacity — falls back to the gear item's contenance when the snapshot predates this feature
@@ -20,6 +22,8 @@ export interface ChecklistRowProps {
 
 export function ChecklistRow({
   item,
+  weightGrams,
+  unitWeightGrams,
   coverPhotoUrl,
   kcal,
   capacityMl,
@@ -33,10 +37,9 @@ export function ChecklistRow({
   onRemove,
 }: ChecklistRowProps) {
   const isHydration = capacityMl !== undefined;
-  const weight = item.weightGramsSnapshot * item.quantity + (isHydration ? (filledMl ?? 0) : 0);
   const [quantityInput, setQuantityInput] = useState(String(item.quantity));
   const photoUrl = coverPhotoUrl !== undefined ? coverPhotoUrl : item.coverPhotoUrlSnapshot;
-  const weightPerKcal = kcal && kcal > 0 ? item.weightGramsSnapshot / kcal : null;
+  const weightPerKcal = kcal && kcal > 0 ? unitWeightGrams / kcal : null;
   const capacityTotalMl = isHydration ? capacityMl! * item.quantity : 0;
 
   useEffect(() => {
@@ -48,7 +51,7 @@ export function ChecklistRow({
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-sm font-semibold text-[var(--text-primary)]">{item.nameSnapshot}</p>
         <p className="shrink-0 font-mono text-xs text-[var(--text-tertiary)]">
-          {item.weightGramsSnapshot} g / unité
+          {unitWeightGrams} g / unité
           {weightPerKcal !== null && ` · ${weightPerKcal.toFixed(2)} g/kcal`}
         </p>
       </div>
@@ -108,7 +111,7 @@ export function ChecklistRow({
               item.outOfBag ? "text-[var(--text-tertiary)] line-through" : "text-[var(--text-secondary)]"
             }`}
           >
-            {formatWeight(weight)}
+            {formatWeight(weightGrams)}
           </span>
           <button
             type="button"
