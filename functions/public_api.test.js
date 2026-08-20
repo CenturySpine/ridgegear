@@ -50,6 +50,25 @@ test('computeProjectTotalWeightGrams: sums simple items by quantity', () => {
   assert.equal(total, 1300);
 });
 
+test('computeProjectTotalWeightGrams: uses the gear item\'s live weight over the frozen snapshot', () => {
+  const items = [
+    { gearItemId: 'g1', quantity: 1, weightGramsSnapshot: 500, outOfBag: false, days: [] },
+    // Gear item deleted from inventory since the item was added — falls back to the snapshot.
+    { gearItemId: 'g2', quantity: 1, weightGramsSnapshot: 300, outOfBag: false, days: [] },
+  ];
+  const gearItemsById = new Map([
+    // Weight was corrected in Matériel after this item was added to the project.
+    ['g1', { category: 'divers', weightGrams: 650 }],
+  ]);
+
+  const total = computeProjectTotalWeightGrams(items, gearItemsById, {
+    activeDay: '2026-08-10',
+    includeWater: false,
+  });
+
+  assert.equal(total, 950); // 650 (live) + 300 (snapshot fallback), not 500 + 300
+});
+
 test('computeProjectTotalWeightGrams: excludes items marked outOfBag', () => {
   const items = [
     { gearItemId: 'g1', quantity: 1, weightGramsSnapshot: 1000, outOfBag: true, days: [] },
