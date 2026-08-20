@@ -17,7 +17,7 @@ import type { Project, ProjectItem } from "@/types/project";
 import { WeightStat } from "@/components/ui/WeightStat";
 import { ChecklistRow } from "@/components/ui/ChecklistRow";
 import { CategoryGroupHeader } from "@/components/ui/CategoryGroupHeader";
-import { Select } from "@/components/ui/Select";
+import { GearPicker } from "@/components/ui/GearPicker";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
@@ -329,21 +329,13 @@ export function ProjectChecklist({
 
       <div className="mb-6 flex gap-2">
         <div className="flex-1">
-          <Select
+          <GearPicker
+            groups={groupedAvailableGearItems}
             value={selectedGearId}
-            onChange={(e) => setSelectedGearId(e.target.value)}
+            onChange={setSelectedGearId}
             placeholder="Choisir un objet à ajouter..."
-          >
-            {groupedAvailableGearItems.map(({ category, items: categoryItems }) => (
-              <optgroup key={category.value} label={category.label}>
-                {categoryItems.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {gearOptionLabel(g)}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </Select>
+            optionLabel={gearOptionLabel}
+          />
         </div>
         <Button type="button" onClick={handleAdd} disabled={!selectedGearId}>
           Ajouter
