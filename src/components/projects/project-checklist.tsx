@@ -67,6 +67,31 @@ export function ProjectChecklist({
     return gearItems.filter((g) => !addedIds.has(g.id));
   }, [items, gearItems]);
 
+  // Collapses stray double spaces / leading-trailing whitespace in gear names so sorting
+  // isn't thrown off by inconsistent data entry (display name itself is left untouched).
+  function normalizedName(name: string): string {
+    return name.replace(/\s+/g, " ").trim();
+  }
+
+  // Grouped by category (GEAR_CATEGORIES is already alphabetical) with items sorted
+  // alphabetically within each group, for the "add an item" picker.
+  const groupedAvailableGearItems = useMemo(() => {
+    return GEAR_CATEGORIES.map((c) => ({
+      category: c,
+      items: availableGearItems
+        .filter((g) => g.category === c.value)
+        .sort((a, b) => normalizedName(a.name).localeCompare(normalizedName(b.name), "fr")),
+    })).filter((g) => g.items.length > 0);
+  }, [availableGearItems]);
+
+  function gearOptionLabel(g: GearItem): string {
+    return g.category === "alimentation" && g.kcal
+      ? `${g.name} (${g.weightGrams} g · ${(g.weightGrams / g.kcal).toFixed(2)} g/kcal)`
+      : g.category === "hydratation" && g.capacityMl
+        ? `${g.name} (${g.weightGrams} g vide · ${g.capacityMl} ml)`
+        : `${g.name} (${g.weightGrams} g)`;
+  }
+
   const gearItemsById = useMemo(
     () => new Map(gearItems.map((g) => [g.id, g])),
     [gearItems]
@@ -308,16 +333,17 @@ export function ProjectChecklist({
             value={selectedGearId}
             onChange={(e) => setSelectedGearId(e.target.value)}
             placeholder="Choisir un objet à ajouter..."
-            options={availableGearItems.map((g) => ({
-              value: g.id,
-              label:
-                g.category === "alimentation" && g.kcal
-                  ? `${g.name} (${g.weightGrams} g · ${(g.weightGrams / g.kcal).toFixed(2)} g/kcal)`
-                  : g.category === "hydratation" && g.capacityMl
-                    ? `${g.name} (${g.weightGrams} g vide · ${g.capacityMl} ml)`
-                    : `${g.name} (${g.weightGrams} g)`,
-            }))}
-          />
+          >
+            {groupedAvailableGearItems.map(({ category, items: categoryItems }) => (
+              <optgroup key={category.value} label={category.label}>
+                {categoryItems.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {gearOptionLabel(g)}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </Select>
         </div>
         <Button type="button" onClick={handleAdd} disabled={!selectedGearId}>
           Ajouter
