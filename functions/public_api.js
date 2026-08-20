@@ -58,6 +58,13 @@ function computeProjectTotalWeightGrams(items, gearItemsById, options) {
     return capacityMl !== undefined ? capacityMl * item.quantity : 0;
   }
 
+  // Uses the gear item's current weight so edits made in Matériel (e.g. correcting a wrong
+  // empty weight) are reflected here, falling back to the frozen snapshot only when the gear
+  // item was deleted from the inventory. Mirrors weightGramsFor() in project-checklist.tsx.
+  function weightGramsFor(item, gearItem) {
+    return (gearItem && gearItem.weightGrams) ?? item.weightGramsSnapshot;
+  }
+
   function carried(item) {
     if (item.outOfBag) return 0;
     const gearItem = gearItemsById.get(item.gearItemId);
@@ -66,6 +73,7 @@ function computeProjectTotalWeightGrams(items, gearItemsById, options) {
       includeWater && capacityMl !== undefined
         ? filledMlFor(item, capacityMl)
         : 0;
+    const unitWeight = weightGramsFor(item, gearItem);
     if (
       activeDay &&
       gearItem &&
@@ -80,13 +88,11 @@ function computeProjectTotalWeightGrams(items, gearItemsById, options) {
       const remainingUnits = item.quantity - consumedUnits;
       const packagingWeight = Math.max(
         0,
-        item.weightGramsSnapshot - (gearItem.netWeightGrams || 0),
+        unitWeight - (gearItem.netWeightGrams || 0),
       );
-      return (
-        consumedUnits * packagingWeight + remainingUnits * item.weightGramsSnapshot
-      );
+      return consumedUnits * packagingWeight + remainingUnits * unitWeight;
     }
-    return item.weightGramsSnapshot * item.quantity + waterGrams;
+    return unitWeight * item.quantity + waterGrams;
   }
 
   return items.reduce((sum, item) => sum + carried(item), 0);
